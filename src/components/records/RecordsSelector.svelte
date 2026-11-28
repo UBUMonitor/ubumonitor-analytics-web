@@ -88,10 +88,10 @@
 
 {#snippet events()}
   <SelectorPanel
-    items={recordsStore.events}
+    items={recordsStore.componentsEvents}
     ariaLabel={m.events()}
     isLoading={recordsStore.isLoading}
-    bind:filter={recordsStore.eventsFilter}
+    bind:filter={recordsStore.componentsEventsFilter}
   >
     {#snippet row(event)}
       {const component = event.component}

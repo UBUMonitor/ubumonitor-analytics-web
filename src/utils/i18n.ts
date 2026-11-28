@@ -1,4 +1,4 @@
-import { m } from "@/paraglide/messages"
+import * as m from "@/paraglide/messages"
 import { getLocale } from "@/paraglide/runtime"
 
 export const sortCompare = Intl.Collator(getLocale(), {
@@ -23,9 +23,13 @@ export function includeIntl(text: string, search: string) {
   return false
 }
 
-export function translateCode(code: string): string {
-  const message = Object.getOwnPropertyDescriptor(m, code)?.value
-  return typeof message === "function" ? message() : code
+type MessageFn = (params?: Record<string, unknown>) => string
+
+const messages = m as unknown as Record<string, MessageFn | undefined>
+
+export function translateCode(code: string, params?: Record<string, unknown>): string {
+  const message = messages[code]
+  return typeof message === "function" ? message(params) : code
 }
 
 export const numberFormat = Intl.NumberFormat(getLocale()).format

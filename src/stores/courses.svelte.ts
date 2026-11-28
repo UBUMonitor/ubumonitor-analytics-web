@@ -17,7 +17,6 @@ class CoursesStore {
   constructor() {
     $effect.root(() => {
       $effect(() => {
-        console.log("$effect CoursesStore")
         if (loginStore.token == null) {
           this.clear()
           return

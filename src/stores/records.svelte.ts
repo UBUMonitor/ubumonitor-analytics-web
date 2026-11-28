@@ -5,6 +5,7 @@ import type {
   CourseLogsResponseDto,
   LogColumnComponentsEventsInnerDto,
   LogComponentDto,
+  LogEventDto,
   OriginDto,
 } from "@/backend/model"
 import { getCourseContent, syncCourseContent } from "@/backend/services/course-content"
@@ -16,7 +17,7 @@ import type { NamedSelectableItem } from "@/utils/utils"
 
 export type ItemByType = {
   components: Component
-  events: Event
+  events: ComponentEvent
   sections: Section
   modules: Module
 }
@@ -32,7 +33,8 @@ const filterChecked = <T extends NamedSelectableItem>(items: T[]) =>
 export type RecordType = "components" | "events" | "sections" | "modules"
 
 export type Component = LogComponentDto & NamedSelectableItem
-export type Event = LogColumnComponentsEventsInnerDto & NamedSelectableItem
+export type Event = LogEventDto
+export type ComponentEvent = LogColumnComponentsEventsInnerDto & NamedSelectableItem
 export type Section = CourseContentSectionDto & NamedSelectableItem
 export type Module = CourseContentModuleDto & NamedSelectableItem & { sectionId: number }
 export type Origin = OriginDto
@@ -48,7 +50,7 @@ class RecordsStore {
       case "components":
         return { selectedInfo: "components", selectedItems: filterChecked(this.components) }
       case "events":
-        return { selectedInfo: "events", selectedItems: filterChecked(this.events) }
+        return { selectedInfo: "events", selectedItems: filterChecked(this.componentsEvents) }
       case "sections":
         return { selectedInfo: "sections", selectedItems: filterChecked(this.sections) }
       case "modules":
@@ -64,10 +66,15 @@ class RecordsStore {
   )
 
   allEvents = $state<Event[]>([])
-  eventsFilter = $state("")
-  readonly events = $derived(this.#filter(this.allEvents, this.eventsFilter))
-  readonly eventsMap = $derived(
-    new Map(this.allEvents.map((event) => [event.event.id, event.event])),
+  readonly eventsMap = $derived(new Map(this.allEvents.map((event) => [event.id, event])))
+
+  allComponentsEvents = $state<ComponentEvent[]>([])
+  componentsEventsFilter = $state("")
+  readonly componentsEvents = $derived(
+    this.#filter(this.allComponentsEvents, this.componentsEventsFilter),
+  )
+  readonly componentsEventsMap = $derived(
+    new Map(this.allComponentsEvents.map((event) => [event.event.id, event.event])),
   )
 
   allSections = $state<Section[]>([])
@@ -91,13 +98,11 @@ class RecordsStore {
   readonly modulesMap = $derived(new Map(this.allModules.map((module) => [module.id, module])))
 
   allOrigins = $state<Origin[]>([])
-  originsMap = $derived(new Map(this.allOrigins.map((origin) => [origin.id, origin])))
+  readonly originsMap = $derived(new Map(this.allOrigins.map((origin) => [origin.id, origin])))
 
   constructor() {
     $effect.root(() => {
       $effect(() => {
-        console.log("$effect RecordsStore")
-
         const currentCourse = coursesStore.currentCourse
 
         if (currentCourse == null) {
@@ -126,6 +131,7 @@ class RecordsStore {
 
     const contentTask = content.then(({ sections }) => {
       this.allSections = withChecked(sections)
+
       this.allModules = withChecked(
         sections.flatMap(({ modules, id }) =>
           modules.map((module) => ({
@@ -138,7 +144,13 @@ class RecordsStore {
 
     const logsTask = logs.then(({ column }) => {
       this.allComponents = withCheckedAndTranslate(column.components)
-      this.allEvents = column.componentsEvents
+
+      this.allEvents = column.events.map((event) => ({
+        ...event,
+        name: translateCode(event.code),
+      }))
+
+      this.allComponentsEvents = column.componentsEvents
         .map((item, index) => ({
           ...item,
           id: index,
@@ -146,6 +158,7 @@ class RecordsStore {
           checked: false,
         }))
         .sort((x, y) => sortCompare(x.name, y.name))
+
       this.allOrigins = withTranslate(column.origins)
     })
 
@@ -166,11 +179,13 @@ class RecordsStore {
     this.allComponents = []
     this.componentsFilter = ""
     this.allEvents = []
-    this.eventsFilter = ""
+    this.allComponentsEvents = []
+    this.componentsEventsFilter = ""
     this.allSections = []
     this.sectionsFilter = ""
     this.allModules = []
     this.modulesFilter = ""
+    this.allOrigins = []
   }
 
   #filter<T extends NamedSelectableItem>(items: T[], search: string) {

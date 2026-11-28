@@ -90,7 +90,6 @@ class UsersStore {
   constructor() {
     $effect.root(() => {
       $effect(() => {
-        console.log("$effect UsersStore")
         this.clear()
 
         const currentCourse = coursesStore.currentCourse
