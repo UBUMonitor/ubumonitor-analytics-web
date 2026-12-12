@@ -14,6 +14,8 @@
     try {
       await Promise.all([usersStore.sync(), recordsStore.sync(), gradesStore.sync()])
       toast.success(m.sync_course_data_success({ course: coursesStore.currentCourse!.name }))
+    } catch (e) {
+      console.error(e)
     } finally {
       isSyncing = false
     }
@@ -26,16 +28,16 @@
     name="course"
     disabled={coursesStore.courses.length === 0 || isSyncing}
     aria-label={m.select_course()}
-    bind:value={coursesStore.currentCourse}
+    bind:value={coursesStore.currentCourseId}
   >
     <option value={null} hidden>-- {m.select_course()} --</option>
     {#each coursesStore.courses as course (course.id)}
-      <option value={course}>{course.id} - {course.name}</option>
+      <option value={course.id}>{course.id} - {course.name}</option>
     {/each}
   </select>
   <button
     class="group btn btn-square p-1 btn-primary btn-sm"
-    class:invisible={!coursesStore.currentCourse?.id}
+    class:invisible={!coursesStore.currentCourse}
     onclick={handleSync}
     disabled={isSyncing}
     aria-label={m.sync_course_data()}

@@ -1,72 +1,64 @@
 import type { CourseGradeItemsResponseDto, GradeItemDto } from "@/backend/model"
 import { getCourseGrades, syncCourseGrades } from "@/backend/services/course-grades"
-import { coursesStore } from "@/stores/courses.svelte"
-import { includeIntl } from "@/utils/i18n"
+import { watchCurrentCourse } from "@/stores/course-watcher.svelte"
+import { coursesStore, type Course } from "@/stores/courses.svelte"
+import { filterByName } from "@/stores/utils"
 import type { NamedSelectableItem } from "@/utils/utils"
 
 export type Grades = GradeItemDto & NamedSelectableItem
 
 class GradesStore {
   isLoading = $state(false)
-
   grades = $state<Grades[]>([])
   gradesFilter = $state("")
 
-  readonly filteredGrades = $derived(this.#filter(this.grades, this.gradesFilter))
+  readonly filteredGrades = $derived(filterByName(this.grades, this.gradesFilter))
+
+  #requestId = 0
 
   constructor() {
-    $effect.root(() => {
-      $effect(() => {
-        this.clear()
+    watchCurrentCourse((course) => {
+      this.clear()
 
-        const currentCourse = coursesStore.currentCourse
+      if (course == null) return
 
-        if (currentCourse == null) {
-          return
-        }
-
-        if (currentCourse.lastSync) {
-          this.#updateContent(getCourseGrades(currentCourse.id))
-        } else {
-          this.sync()
-        }
-      })
+      void this.#load(
+        course,
+        course.lastSync ? getCourseGrades(course.id) : syncCourseGrades(course.id),
+      )
     })
   }
 
-  async #updateContent(grades: Promise<CourseGradeItemsResponseDto>) {
+  async #load(course: Course, request: Promise<CourseGradeItemsResponseDto>) {
+    const requestId = ++this.#requestId
     this.isLoading = true
 
     try {
-      const { gradeItems } = await grades
+      const { gradeItems } = await request
+      if (requestId !== this.#requestId) return
 
       this.grades = gradeItems.map((item) => ({
         ...item,
-        name: item.name || coursesStore.currentCourse!.name,
+        name: item.name || course.name, // captured before the await
         checked: false,
       }))
+    } catch (error) {
+      if (requestId === this.#requestId) console.error(error)
     } finally {
-      this.isLoading = false
+      if (requestId === this.#requestId) this.isLoading = false
     }
   }
 
-  async sync() {
-    const courseId = coursesStore.currentCourse?.id
-
-    if (!courseId) {
-      return
-    }
-
-    await this.#updateContent(syncCourseGrades(courseId))
+  sync() {
+    const course = coursesStore.currentCourse
+    if (course) return this.#load(course, syncCourseGrades(course.id))
   }
 
   clear() {
+    this.#requestId++
+    this.isLoading = false
     this.grades = []
     this.gradesFilter = ""
-  }
-
-  #filter<T extends NamedSelectableItem>(items: T[], search: string) {
-    return items.filter(({ name }) => includeIntl(name, search))
   }
 }
 

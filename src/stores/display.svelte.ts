@@ -1,6 +1,6 @@
+import { watchCurrentCourse } from "./course-watcher.svelte"
 import type { ECOption } from "@/services/display/echarts"
 import type { TableOption } from "@/services/display/table"
-import { coursesStore } from "@/stores/courses.svelte"
 import type { StatsInterval } from "@/utils/datetime"
 import { DateTime } from "luxon"
 
@@ -12,16 +12,16 @@ export interface DisplayOption {
   name: string
 }
 
-const DEFAULT_FROM = DateTime.now().startOf("year")
-const DEFAULT_TO = DateTime.now().plus({ day: 1 }).startOf("day")
+const defaultFrom = () => DateTime.now().startOf("year")
+const defaultTo = () => DateTime.now().plus({ day: 1 }).startOf("day")
 
 class DisplayStore {
   config = $state.raw<DisplayConfig>({ type: "chart", option: {} })
   display = $state.raw<DisplayOption[]>([])
   selectedDisplay = $state("")
 
-  from = $state(DEFAULT_FROM)
-  to = $state(DEFAULT_TO)
+  from = $state.raw(defaultFrom())
+  to = $state.raw(defaultTo())
   interval = $state<StatsInterval>("MONTHLY")
   scale = $state(60)
 
@@ -30,15 +30,10 @@ class DisplayStore {
   showInterval = $state(false)
 
   constructor() {
-    $effect.root(() => {
-      $effect(() => {
-        const currentCourse = coursesStore.currentCourse
-
-        if (currentCourse != null) {
-          this.from = currentCourse.startDate ?? DEFAULT_FROM
-          this.to = currentCourse.endDate ?? DEFAULT_TO
-        }
-      })
+    watchCurrentCourse((course) => {
+      if (course == null) return
+      this.from = course.startDate ?? defaultFrom()
+      this.to = course.endDate ?? defaultTo()
     })
   }
 

@@ -1,4 +1,5 @@
-import { sortCompare, translateCode } from "@/utils/i18n"
+import { includeIntl, sortCompare, translateCode } from "@/utils/i18n"
+import type { NamedSelectableItem } from "@/utils/utils"
 
 export function withChecked<T>(items?: T[]): (T & { checked: boolean })[] {
   if (!items) return []
@@ -29,3 +30,9 @@ export function withCheckedAndTranslate<T extends { code: string }>(
     }))
     .sort((x, y) => sortCompare(x.name, y.name))
 }
+
+export const filterByName = <T extends NamedSelectableItem>(items: T[], search: string) =>
+  items.filter(({ name }) => includeIntl(name, search))
+
+export const filterChecked = <T extends NamedSelectableItem>(items: T[]) =>
+  items.filter(({ checked }) => checked)
