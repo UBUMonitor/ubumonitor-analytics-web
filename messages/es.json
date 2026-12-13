@@ -71,6 +71,7 @@
   "total": "Total",
   "heatmap": "Mapa de calor",
   "cumulative": "Acumulados",
+  "bar_race": "Carrera de barras",
   "relative_cumulative": "Acum. relativos",
   "radar": "Radar",
   "boxplot": "Diagrama de caja",

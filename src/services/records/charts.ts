@@ -1,18 +1,17 @@
-import type { ChartParams } from "./shared"
 import { m } from "@/paraglide/messages"
+import { recordsBarRaceChart } from "@/services/records/charts/bar-race"
 import { recordsCumulativeChart } from "@/services/records/charts/cumulative"
 import { recordsHeatmapChart } from "@/services/records/charts/heatmap"
 import { recordsRelativeCumulativeChart } from "@/services/records/charts/relativeCumulative"
 import { recordsTotalChart } from "@/services/records/charts/total"
+import type { ChartParams } from "@/services/records/shared"
 import { recordsTableChart } from "@/services/records/table"
-import type { DisplayConfig } from "@/stores/display.svelte"
-
-export type { ChartParams } from "./shared"
+import type { DisplayConfig, IntervalType } from "@/stores/display.svelte"
 
 type ChartDefinition = {
   name: string
   showScale: boolean
-  showInterval: boolean
+  intervals: IntervalType
   build: (params: ChartParams) => Promise<DisplayConfig>
 }
 
@@ -20,31 +19,37 @@ export const RECORD_CHARTS = {
   total: {
     name: m.total(),
     showScale: false,
-    showInterval: false,
+    intervals: "none",
     build: recordsTotalChart,
   },
   heatmap: {
     name: m.heatmap(),
     showScale: true,
-    showInterval: true,
+    intervals: "all",
     build: recordsHeatmapChart,
   },
   cumulative: {
     name: m.cumulative(),
     showScale: false,
-    showInterval: true,
+    intervals: "all",
     build: recordsCumulativeChart,
   },
   relativeCumulative: {
     name: m.relative_cumulative(),
     showScale: false,
-    showInterval: true,
+    intervals: "all",
     build: recordsRelativeCumulativeChart,
+  },
+  barRace: {
+    name: m.bar_race(),
+    showScale: false,
+    intervals: "timeline",
+    build: recordsBarRaceChart,
   },
   table: {
     name: m.table(),
     showScale: false,
-    showInterval: false,
+    intervals: "none",
     build: recordsTableChart,
   },
 } satisfies Record<string, ChartDefinition>

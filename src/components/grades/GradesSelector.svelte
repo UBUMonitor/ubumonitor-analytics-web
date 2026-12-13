@@ -25,7 +25,7 @@
   displayStore.selectedDisplay = displays[0].value
   displayStore.showDate = false
   displayStore.showScale = false
-  displayStore.showInterval = false
+  displayStore.intervalOptions = []
 
   $effect(() => {
     const key = displayStore.selectedDisplay

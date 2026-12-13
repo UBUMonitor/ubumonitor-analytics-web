@@ -71,6 +71,7 @@
   "total": "Total",
   "heatmap": "Heatmap",
   "cumulative": "Cumulative",
+  "bar_race": "Bar race",
   "relative_cumulative": "Relative cumulative",
   "radar": "Radar",
   "boxplot": "Box plot",

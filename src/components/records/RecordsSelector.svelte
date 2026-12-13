@@ -30,10 +30,10 @@
     const key = displayStore.selectedDisplay
     if (!isRecordChartKey(key)) return
 
-    const { showScale, showInterval, build } = RECORD_CHARTS[key]
+    const { showScale, intervals, build } = RECORD_CHARTS[key]
 
     displayStore.showScale = showScale
-    displayStore.showInterval = showInterval
+    displayStore.setInterval(intervals)
 
     build({
       courseId: coursesStore.currentCourse?.id,

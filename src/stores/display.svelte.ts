@@ -1,11 +1,17 @@
 import { watchCurrentCourse } from "./course-watcher.svelte"
 import type { ECOption } from "@/services/display/echarts"
 import type { TableOption } from "@/services/display/table"
-import type { StatsInterval } from "@/utils/datetime"
+import { StatsInterval } from "@/utils/datetime"
 import { DateTime } from "luxon"
+import { untrack } from "svelte"
 
 export type DisplayConfig =
-  { type: "chart"; option: ECOption } | { type: "table"; option: TableOption }
+  | {
+      type: "chart"
+      option: ECOption
+      onTimelineChanged?: (index: number) => Promise<ECOption>
+    }
+  | { type: "table"; option: TableOption }
 
 export interface DisplayOption {
   value: string
@@ -15,6 +21,20 @@ export interface DisplayOption {
 const defaultFrom = () => DateTime.now().startOf("year")
 const defaultTo = () => DateTime.now().plus({ day: 1 }).startOf("day")
 
+const intervals = {
+  none: [],
+  all: [
+    StatsInterval.HOURLY,
+    StatsInterval.DAILY,
+    StatsInterval.WEEKLY,
+    StatsInterval.MONTHLY,
+    StatsInterval.DAY_OF_WEEK,
+  ],
+  timeline: [StatsInterval.DAILY, StatsInterval.WEEKLY, StatsInterval.MONTHLY],
+} as const satisfies Record<string, StatsInterval[]>
+
+export type IntervalType = keyof typeof intervals
+
 class DisplayStore {
   config = $state.raw<DisplayConfig>({ type: "chart", option: {} })
   display = $state.raw<DisplayOption[]>([])
@@ -22,12 +42,14 @@ class DisplayStore {
 
   from = $state.raw(defaultFrom())
   to = $state.raw(defaultTo())
+
+  intervalOptions = $state<StatsInterval[]>([])
   interval = $state<StatsInterval>("MONTHLY")
+
   scale = $state(60)
 
   showDate = $state(false)
   showScale = $state(false)
-  showInterval = $state(false)
 
   constructor() {
     watchCurrentCourse((course) => {
@@ -37,13 +59,19 @@ class DisplayStore {
     })
   }
 
+  setInterval(type: IntervalType) {
+    this.intervalOptions = intervals[type]
+
+    untrack(() => (this.interval = this.intervalOptions.at(-1) ?? "MONTHLY"))
+  }
+
   reset() {
     this.config = { type: "chart", option: {} }
     this.display = []
     this.selectedDisplay = ""
     this.showDate = false
     this.showScale = false
-    this.showInterval = false
+    this.intervalOptions = []
   }
 }
 

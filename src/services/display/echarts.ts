@@ -19,6 +19,7 @@ import type {
   GridComponentOption,
   LegendComponentOption,
   RadarComponentOption,
+  TimelineComponentOption,
   TooltipComponentOption,
   VisualMapComponentOption,
 } from "echarts/components"
@@ -27,6 +28,7 @@ import {
   GridComponent,
   LegendComponent,
   RadarComponent,
+  TimelineComponent,
   TooltipComponent,
   VisualMapComponent,
 } from "echarts/components"
@@ -43,6 +45,7 @@ echarts.use([
   GridComponent,
   LegendComponent,
   RadarComponent,
+  TimelineComponent,
   DatasetComponent,
   TooltipComponent,
   VisualMapComponent,
@@ -59,6 +62,7 @@ export type ECOption = echarts.ComposeOption<
   | GridComponentOption
   | LegendComponentOption
   | RadarComponentOption
+  | TimelineComponentOption
   | DatasetComponentOption
   | TooltipComponentOption
   | VisualMapComponentOption

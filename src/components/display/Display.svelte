@@ -4,10 +4,26 @@
   import { m } from "@/paraglide/messages"
   import { displayStore } from "@/stores/display.svelte"
   import { fromDateTimeInput, toDateTimeInput } from "@/utils/datetime"
+  import type { StatsInterval } from "@/utils/datetime"
   import { DateTime } from "luxon"
 
   const minDate = toDateTimeInput(DateTime.now().minus({ years: 5 }).startOf("day"))
   const maxDate = toDateTimeInput(DateTime.now().plus({ day: 1 }).startOf("day"))
+
+  function intervalLabel(interval: StatsInterval) {
+    switch (interval) {
+      case "HOURLY":
+        return m.hour()
+      case "DAILY":
+        return m.day()
+      case "WEEKLY":
+        return m.week()
+      case "MONTHLY":
+        return m.month()
+      case "DAY_OF_WEEK":
+        return m.day_of_week()
+    }
+  }
 </script>
 
 <main class="flex size-full flex-col">
@@ -26,13 +42,16 @@
 
   <div class="card min-h-0 flex-1 border-base-300 bg-base-100 p-1 card-border">
     {#if displayStore.config.type === "chart"}
-      <ChartComponent option={displayStore.config.option} />
+      <ChartComponent
+        option={displayStore.config.option}
+        onTimelineChanged={displayStore.config.onTimelineChanged}
+      />
     {:else if displayStore.config.type === "table"}
       <TableComponent option={displayStore.config.option} />
     {/if}
   </div>
 
-  {#if displayStore.showDate || displayStore.showInterval || displayStore.showScale}
+  {#if displayStore.showDate || displayStore.intervalOptions.length > 0 || displayStore.showScale}
     <div
       class="card mt-2 flex-row justify-between border-base-300 bg-base-100 p-2 px-24 card-border"
     >
@@ -43,15 +62,13 @@
             <input type="number" bind:value={displayStore.scale} step="10" min="10" />
           </label>
         {/if}
-        {#if displayStore.showInterval}
+        {#if displayStore.intervalOptions.length > 0}
           <label class="select select-sm">
             <span class="label">{m.group_by()}</span>
             <select bind:value={displayStore.interval}>
-              <option value="HOURLY">{m.hour()}</option>
-              <option value="DAILY">{m.day()}</option>
-              <option value="WEEKLY">{m.week()}</option>
-              <option value="MONTHLY">{m.month()}</option>
-              <option value="DAY_OF_WEEK">{m.day_of_week()}</option>
+              {#each displayStore.intervalOptions as interval (interval)}
+                <option value={interval}>{intervalLabel(interval)}</option>
+              {/each}
             </select>
           </label>
         {/if}
