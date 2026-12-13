@@ -7,8 +7,6 @@
  */
 
 export type GetCalendarEventsParams = {
-  /**
-   * Moodle course IDs used to filter calendar events. If omitted, all events are returned.
-   */
+  /** Moodle course IDs used to filter calendar events. If omitted, all events are returned. */
   courseIds?: number[]
 }

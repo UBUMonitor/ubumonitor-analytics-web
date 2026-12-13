@@ -85,8 +85,7 @@
     bind:filter={recordsStore.componentsEventsFilter}
   >
     {#snippet row(event)}
-      {const component = event.component}
-      <ItemIcon kind="record" value={component.code} alt={component.name} />
+      <ItemIcon kind="record" value={event.component.code} alt={event.component.name} />
       <span class="truncate" title={event.name}>{event.name}</span>
     {/snippet}
   </SelectorPanel>

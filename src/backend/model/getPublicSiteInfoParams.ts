@@ -7,8 +7,6 @@
  */
 
 export type GetPublicSiteInfoParams = {
-  /**
-   * Moodle site URL.
-   */
+  /** Moodle site URL. */
   host: string
 }
