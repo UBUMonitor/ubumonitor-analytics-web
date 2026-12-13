@@ -1,9 +1,11 @@
 <script lang="ts">
   import { appLogin } from "@/actions/auth"
+  import DatabasePasswordInput from "@/components/login/DatabasePasswordInput.svelte"
+  import ErrorAlert from "@/components/shared/ErrorAlert.svelte"
   import PasswordInput from "@/components/shared/PasswordInput.svelte"
   import { getErrorMessage } from "@/error/errors"
   import { m } from "@/paraglide/messages"
-  import { CircleXIcon, DatabaseIcon, KeyRoundIcon, UserIcon } from "@lucide/svelte"
+  import { KeyRoundIcon, UserIcon } from "@lucide/svelte"
   import { onMount } from "svelte"
   import type { EventHandler } from "svelte/elements"
 
@@ -72,14 +74,7 @@
     <KeyRoundIcon />
   </PasswordInput>
 
-  <PasswordInput
-    name="dbPassword"
-    placeholder={m.database_password()}
-    showLabel={m.show_database_password()}
-    hideLabel={m.hide_database_password()}
-  >
-    <DatabaseIcon />
-  </PasswordInput>
+  <DatabasePasswordInput />
 
   <button class="btn mt-2 btn-primary" disabled={loading}>
     {#if loading}
@@ -90,9 +85,6 @@
   </button>
 
   {#if errorLogin}
-    <div role="alert" class="alert alert-error">
-      <CircleXIcon />
-      <span>{errorLogin}</span>
-    </div>
+    <ErrorAlert message={errorLogin} />
   {/if}
 </form>

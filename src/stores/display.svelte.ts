@@ -1,4 +1,5 @@
-import { watchCurrentCourse } from "./course-watcher.svelte"
+import { EMPTY_CHART_CONFIG } from "@/services/display/config"
+import { watchCurrentCourse } from "@/stores/course-watcher.svelte"
 import type { DisplayConfig, DisplayOption, IntervalType } from "@/types/display"
 import { StatsInterval } from "@/utils/datetime"
 import { DateTime } from "luxon"
@@ -20,7 +21,7 @@ const intervals = {
 } as const satisfies Record<string, StatsInterval[]>
 
 class DisplayStore {
-  config = $state.raw<DisplayConfig>({ type: "chart", option: {} })
+  config = $state.raw<DisplayConfig>(EMPTY_CHART_CONFIG)
   display = $state.raw<DisplayOption[]>([])
   selectedDisplay = $state("")
 
@@ -50,7 +51,7 @@ class DisplayStore {
   }
 
   reset() {
-    this.config = { type: "chart", option: {} }
+    this.config = EMPTY_CHART_CONFIG
     this.display = []
     this.selectedDisplay = ""
     this.showDate = false

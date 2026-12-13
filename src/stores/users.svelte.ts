@@ -3,14 +3,13 @@ import { getCourseEnrollments, syncCourseEnrollments } from "@/backend/services/
 import { m } from "@/paraglide/messages"
 import { watchCurrentCourse } from "@/stores/course-watcher.svelte"
 import { coursesStore } from "@/stores/courses.svelte"
+import { RequestGuard } from "@/stores/request-guard"
 import { withChecked } from "@/stores/selectable-helpers"
 import type { NamedSelectableItem } from "@/types/selectable"
 import type { Connection, User } from "@/types/users"
-import { containsInterval } from "@/utils/datetime"
+import { containsInterval, fromSeconds } from "@/utils/datetime"
 import { includeIntl, sortCompare } from "@/utils/i18n"
-import { DateTime } from "luxon"
 
-// Built by a factory so labels are re-evaluated (and checks reset) on every course change.
 const createConnections = (): Connection[] => [
   {
     id: 0,
@@ -37,8 +36,6 @@ const createConnections = (): Connection[] => [
     contains: containsInterval({ daysTo: 13 }),
   },
 ]
-
-const fromSeconds = (seconds?: number) => (seconds ? DateTime.fromSeconds(seconds) : undefined)
 
 class UsersStore {
   isLoading = $state(false)
@@ -79,7 +76,7 @@ class UsersStore {
 
   readonly selectedUsers = $derived(this.filteredUsers.filter(({ checked }) => checked))
 
-  #requestId = 0
+  #requestGuard = new RequestGuard()
 
   constructor() {
     watchCurrentCourse((course) => {
@@ -97,8 +94,8 @@ class UsersStore {
 
   /** Returns `true` if the request succeeded, even if its result was discarded as stale. */
   async #load(request: Promise<CourseEnrollmentsResponseDto>): Promise<boolean> {
-    const requestId = ++this.#requestId
-    const isCurrent = () => requestId === this.#requestId
+    const requestId = this.#requestGuard.next()
+    const isCurrent = () => this.#requestGuard.isCurrent(requestId)
 
     this.isLoading = true
 
@@ -151,7 +148,7 @@ class UsersStore {
   }
 
   clear() {
-    this.#requestId++ // invalidate in-flight requests
+    this.#requestGuard.invalidate() // invalidate in-flight requests
     this.isLoading = false
     this.users = []
     this.userFilter = ""

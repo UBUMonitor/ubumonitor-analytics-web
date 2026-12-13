@@ -1,29 +1,10 @@
 <script lang="ts">
   import ChartComponent from "@/components/display/ChartComponent.svelte"
+  import DateTimeFields from "@/components/display/DateTimeFields.svelte"
   import TableComponent from "@/components/display/TableComponent.svelte"
+  import { intervalLabel } from "@/components/display/interval-label"
   import { m } from "@/paraglide/messages"
   import { displayStore } from "@/stores/display.svelte"
-  import { fromDateTimeInput, toDateTimeInput } from "@/utils/datetime"
-  import type { StatsInterval } from "@/utils/datetime"
-  import { DateTime } from "luxon"
-
-  const minDate = toDateTimeInput(DateTime.now().minus({ years: 5 }).startOf("day"))
-  const maxDate = toDateTimeInput(DateTime.now().plus({ day: 1 }).startOf("day"))
-
-  function intervalLabel(interval: StatsInterval) {
-    switch (interval) {
-      case "HOURLY":
-        return m.hour()
-      case "DAILY":
-        return m.day()
-      case "WEEKLY":
-        return m.week()
-      case "MONTHLY":
-        return m.month()
-      case "DAY_OF_WEEK":
-        return m.day_of_week()
-    }
-  }
 </script>
 
 <main class="flex size-full flex-col">
@@ -73,37 +54,9 @@
           </label>
         {/if}
       </div>
-      <div class="flex flex-col gap-2">
-        {#if displayStore.showDate}
-          <label class="input w-sm input-sm">
-            <span class="label flex-1">{m.start_datetime()}</span>
-            <input
-              type="datetime-local"
-              class="w-auto flex-1"
-              value={toDateTimeInput(displayStore.from)}
-              onchange={(e) => (displayStore.from = fromDateTimeInput(e.currentTarget.value))}
-              required
-              step="1"
-              min={minDate}
-              max={maxDate}
-            />
-          </label>
-
-          <label class="input w-sm input-sm">
-            <span class="label flex-1">{m.end_datetime()}</span>
-            <input
-              type="datetime-local"
-              class="w-auto flex-1"
-              value={toDateTimeInput(displayStore.to)}
-              onchange={(e) => (displayStore.to = fromDateTimeInput(e.currentTarget.value))}
-              required
-              step="1"
-              min={minDate}
-              max={maxDate}
-            />
-          </label>
-        {/if}
-      </div>
+      {#if displayStore.showDate}
+        <DateTimeFields />
+      {/if}
     </div>
   {/if}
 </main>

@@ -1,12 +1,14 @@
 import type { GradeItemDto } from "@/backend/model"
+import { DASHED_MEAN_STYLE, SCROLL_LEGEND } from "@/charts/shared/constants"
 import { m } from "@/paraglide/messages"
+import { EMPTY_CHART_CONFIG } from "@/services/display/config"
 import { getGradesByUser, type GradesByUser } from "@/services/grades/grade-values"
 import type { GradesChartParams } from "@/types/charts"
 import type { DisplayConfig } from "@/types/display"
 
 type GradeValue = number | null
 
-const EMPTY_CHART: DisplayConfig = { type: "chart", option: {} }
+const EMPTY_CHART: DisplayConfig = EMPTY_CHART_CONFIG
 
 function getUserValues(
   gradesByUser: GradesByUser,
@@ -57,8 +59,7 @@ export async function gradesRadarChart({
             userSeries.map(({ value }) => value),
             gradeItems.length,
           ),
-          lineStyle: { type: "dashed" as const },
-          itemStyle: { color: "#000000" },
+          ...DASHED_MEAN_STYLE,
           areaStyle: { opacity: 0.1 },
         }
       : null
@@ -67,7 +68,7 @@ export async function gradesRadarChart({
     type: "chart",
     option: {
       tooltip: {},
-      legend: { type: "scroll", top: "top", left: "center" },
+      legend: SCROLL_LEGEND,
       radar: {
         radius: "75%",
         indicator: gradeItems.map(({ name }) => ({ name: name ?? "", min: 0, max: 100 })),

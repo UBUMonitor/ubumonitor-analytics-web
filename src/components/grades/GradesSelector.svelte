@@ -1,6 +1,6 @@
 <script lang="ts">
-  import SafeImage from "../shared/SafeImage.svelte"
   import { GRADE_CHARTS, isGradeChartKey } from "@/charts/grades"
+  import ModIcon from "@/components/shared/ModIcon.svelte"
   import SelectorPanel from "@/components/shared/SelectorPanel.svelte"
   import { m } from "@/paraglide/messages"
   import { coursesStore } from "@/stores/courses.svelte"
@@ -10,7 +10,6 @@
   import { usersStore } from "@/stores/users.svelte"
   import {
     CircleQuestionMarkIcon,
-    CircleXIcon,
     FolderIcon,
     GraduationCapIcon,
     SquarePenIcon,
@@ -51,11 +50,13 @@
   {#snippet row({ itemType, moduleId, name })}
     {#if itemType === "MOD" && moduleId != null}
       {const modName = $derived(recordsStore.modules.find(({ id }) => id === moduleId)?.modName)}
-      {#if modName}
-        <SafeImage class="size-7" src="/icons/{modName}.svg" alt={modName} />
-      {:else}
-        <CircleXIcon class="size-7 p-0.5" />
-      {/if}
+      <ModIcon
+        modName={modName ?? ""}
+        name={modName ?? ""}
+        class="size-7"
+        missingIcon="circle-x"
+        missingClass="size-7 p-0.5"
+      />
     {:else if itemType === "CATEGORY"}
       <FolderIcon class="size-7 p-0.5" />
     {:else if itemType === "COURSE"}

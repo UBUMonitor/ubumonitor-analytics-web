@@ -1,6 +1,7 @@
 <script lang="ts">
-  import SafeImage from "../shared/SafeImage.svelte"
   import { isRecordChartKey, RECORD_CHARTS } from "@/charts/records"
+  import ModIcon from "@/components/shared/ModIcon.svelte"
+  import RecordIcon from "@/components/shared/RecordIcon.svelte"
   import SelectorPanel from "@/components/shared/SelectorPanel.svelte"
   import { m } from "@/paraglide/messages"
   import { coursesStore } from "@/stores/courses.svelte"
@@ -8,7 +9,7 @@
   import { recordsStore } from "@/stores/records.svelte"
   import { usersStore } from "@/stores/users.svelte"
   import type { RecordType } from "@/types/records"
-  import { ComponentIcon, FolderIcon } from "@lucide/svelte"
+  import { FolderIcon } from "@lucide/svelte"
   import type { Snippet } from "svelte"
 
   const tabs: Record<RecordType, Snippet> = {
@@ -73,15 +74,7 @@
     bind:filter={recordsStore.componentsFilter}
   >
     {#snippet row(component)}
-      {#if component.code.startsWith("mod_")}
-        <SafeImage
-          class="size-7 shrink-0"
-          src="/icons/{component.code.slice(4)}.svg"
-          alt={component.name}
-        />
-      {:else}
-        <ComponentIcon class="size-7 shrink-0 p-0.5" />
-      {/if}
+      <RecordIcon code={component.code} name={component.name} />
       <span class="truncate">{component.name}</span>
     {/snippet}
   </SelectorPanel>
@@ -96,15 +89,7 @@
   >
     {#snippet row(event)}
       {const component = event.component}
-      {#if component.code.startsWith("mod_")}
-        <SafeImage
-          class="size-7 shrink-0"
-          src="/icons/{component.code.slice(4)}.svg"
-          alt={component.name}
-        />
-      {:else}
-        <ComponentIcon class="size-7 shrink-0 p-0.5" />
-      {/if}
+      <RecordIcon code={component.code} name={component.name} />
       <span class="truncate" title={event.name}>{event.name}</span>
     {/snippet}
   </SelectorPanel>
@@ -136,7 +121,7 @@
     dimmed={({ visible }) => !visible}
   >
     {#snippet row(module)}
-      <SafeImage class="size-7 shrink-0" src="/icons/{module.modName}.svg" alt={module.name} />
+      <ModIcon modName={module.modName} name={module.name} />
       <span class="truncate">{module.name}</span>
     {/snippet}
   </SelectorPanel>

@@ -1,4 +1,5 @@
 import { buildCumulativeData, buildUserSeries, lineChartBase } from "@/charts/records/line-helpers"
+import { DASHED_MEAN_STYLE } from "@/charts/shared/constants"
 import { m } from "@/paraglide/messages"
 import { EMPTY_CHART_MAX_Y, requestLogsStatistics } from "@/services/records/logs-statistics"
 import type { ChartParams } from "@/types/charts"
@@ -17,10 +18,9 @@ export async function recordsCumulativeChart(params: ChartParams): Promise<Displ
     name: m.mean(),
     type: "line" as const,
     data: data.columnMean,
-    lineStyle: { type: "dashed" as const },
+    ...DASHED_MEAN_STYLE,
     symbol: "none" as const,
     z: 10,
-    itemStyle: { color: "#000000" },
     tooltip: { show: false },
     silent: true,
   }

@@ -3,6 +3,7 @@ import { getCourseContent, syncCourseContent } from "@/backend/services/course-c
 import { getCourseLogFilters, syncCourseLogs } from "@/backend/services/course-logs"
 import { watchCurrentCourse } from "@/stores/course-watcher.svelte"
 import { coursesStore } from "@/stores/courses.svelte"
+import { RequestGuard } from "@/stores/request-guard"
 import {
   filterByName,
   filterChecked,
@@ -83,7 +84,7 @@ class RecordsStore {
   allOrigins = $state.raw<Origin[]>([])
   readonly originsMap = $derived(new Map(this.allOrigins.map((origin) => [origin.id, origin])))
 
-  #requestId = 0
+  #requestGuard = new RequestGuard()
 
   constructor() {
     watchCurrentCourse((course) => {
@@ -100,8 +101,8 @@ class RecordsStore {
   }
 
   async #load(content: Promise<CourseContentResponseDto>, logs: Promise<CourseLogsResponseDto>) {
-    const requestId = ++this.#requestId
-    const isCurrent = () => requestId === this.#requestId
+    const requestId = this.#requestGuard.next()
+    const isCurrent = () => this.#requestGuard.isCurrent(requestId)
 
     this.isLoading = true
 
@@ -126,7 +127,6 @@ class RecordsStore {
 
   #applyContent({ sections }: CourseContentResponseDto) {
     this.allSections = withChecked(sections)
-
     this.allModules = withChecked(
       sections.flatMap(({ modules, id }) =>
         modules.map((module) => ({ ...module, sectionId: id })),
@@ -136,12 +136,10 @@ class RecordsStore {
 
   #applyLogs({ column }: CourseLogsResponseDto) {
     this.allComponents = withCheckedAndTranslate(column.components)
-
     this.allEvents = column.events.map((event) => ({
       ...event,
       name: translateCode(event.code),
     }))
-
     this.allComponentsEvents = column.componentsEvents
       .map((item, index) => ({
         ...item,
@@ -149,8 +147,7 @@ class RecordsStore {
         name: translateCode(item.component.code) + " - " + translateCode(item.event.code),
         checked: false,
       }))
-      .sort((x, y) => sortCompare(x.name, y.name)) // safe: operates on a fresh array
-
+      .sort((x, y) => sortCompare(x.name, y.name))
     this.allOrigins = withTranslate(column.origins)
   }
 
@@ -163,7 +160,7 @@ class RecordsStore {
   }
 
   clear() {
-    this.#requestId++ // invalidate in-flight requests
+    this.#requestGuard.invalidate() // invalidate in-flight requests
     this.isLoading = false
 
     this.allComponents = []

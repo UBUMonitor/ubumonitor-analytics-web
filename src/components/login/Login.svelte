@@ -3,10 +3,11 @@
   import AppForm from "@/components/login/AppForm.svelte"
   import LocaleSelector from "@/components/login/LocaleSelector.svelte"
   import WebForm from "@/components/login/WebForm.svelte"
+  import ErrorAlert from "@/components/shared/ErrorAlert.svelte"
   import { getErrorMessage } from "@/error/errors"
   import { m } from "@/paraglide/messages"
   import type { TypeOfLogin } from "@/types/auth"
-  import { ArrowRightIcon, CircleXIcon, LinkIcon, SquarePenIcon } from "@lucide/svelte"
+  import { ArrowRightIcon, LinkIcon, SquarePenIcon } from "@lucide/svelte"
   import { onMount } from "svelte"
 
   let host = $state(localStorage.getItem("host") ?? "")
@@ -93,10 +94,7 @@
   </form>
 
   {#if errorHost}
-    <div role="alert" class="alert alert-error">
-      <CircleXIcon />
-      <span>{errorHost}</span>
-    </div>
+    <ErrorAlert message={errorHost} />
   {/if}
 
   {#if typeOfLogin === "APP"}

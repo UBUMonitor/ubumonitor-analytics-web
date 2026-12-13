@@ -43,3 +43,11 @@ export function basicTooltip({
     </div>
   `.trim()
 }
+
+export function tooltipRow(marker: string, label: string, value: string | number): string {
+  return `<div style="margin-top:10px">${marker}<span style="margin-left:2px">${label}</span><span style="float:right;margin-left:20px;font-weight:900">${value}</span></div>`
+}
+
+export function tooltipImage(url: string): string {
+  return `<img src="${encodeHTML(url)}" width="100" height="100" style="border-radius:4px;object-fit:cover">`
+}

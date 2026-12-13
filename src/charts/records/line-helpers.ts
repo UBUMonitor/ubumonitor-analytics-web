@@ -1,3 +1,4 @@
+import { SCROLL_LEGEND } from "@/charts/shared/constants"
 import type { ECOption } from "@/services/display/echarts"
 import { basicTooltip } from "@/services/display/tooltip"
 import type { Row } from "@/services/records/logs-statistics"
@@ -98,7 +99,7 @@ export function lineChartBase(interval: StatsInterval, range: Slots): ECOption {
         })
       },
     },
-    legend: { type: "scroll" as const, top: "top" as const, left: "center" as const },
+    legend: SCROLL_LEGEND,
     xAxis: {
       type: "category" as const,
       boundaryGap: false,

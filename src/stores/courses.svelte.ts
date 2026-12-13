@@ -1,11 +1,10 @@
 import { syncCurrentUserEnrollments } from "@/backend/services/user-enrollments"
 import { loginStore } from "@/stores/login.svelte"
+import { RequestGuard } from "@/stores/request-guard"
 import type { Course } from "@/types/courses"
+import { fromSeconds } from "@/utils/datetime"
 import { DateTime } from "luxon"
 import { untrack } from "svelte"
-
-const fromSeconds = (seconds?: number) =>
-  seconds ? (DateTime.fromSeconds(seconds) as DateTime<true>) : undefined
 
 class CoursesStore {
   courses = $state.raw<Course[]>([])
@@ -16,7 +15,7 @@ class CoursesStore {
     this.courses.find(({ id }) => id === this.currentCourseId) ?? null,
   )
 
-  #requestId = 0
+  #requestGuard = new RequestGuard()
 
   constructor() {
     $effect.root(() => {
@@ -26,11 +25,11 @@ class CoursesStore {
           return
         }
 
-        const requestId = ++this.#requestId
+        const requestId = this.#requestGuard.next()
 
         syncCurrentUserEnrollments()
           .then(({ courses }) => {
-            if (requestId !== this.#requestId) return // stale response
+            if (!this.#requestGuard.isCurrent(requestId)) return // stale response
 
             this.courses = courses.map(({ id, fullName, startDate, endDate, lastSync }) => ({
               id,
@@ -41,7 +40,7 @@ class CoursesStore {
             }))
           })
           .catch((error) => {
-            if (requestId === this.#requestId) console.error(error)
+            if (this.#requestGuard.isCurrent(requestId)) console.error(error)
           })
       })
     })
@@ -52,7 +51,7 @@ class CoursesStore {
   }
 
   clear() {
-    this.#requestId++ // invalidate in-flight requests
+    this.#requestGuard.invalidate() // invalidate in-flight requests
     this.courses = []
     this.currentCourseId = null
   }

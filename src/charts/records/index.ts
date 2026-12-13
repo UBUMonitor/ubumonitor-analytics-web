@@ -1,3 +1,4 @@
+import { isChartKey, type ChartDefinition } from "@/charts/chart-registry"
 import { recordsBarRaceChart } from "@/charts/records/bar-race"
 import { recordsCumulativeChart } from "@/charts/records/cumulative"
 import { recordsHeatmapChart } from "@/charts/records/heatmap"
@@ -8,7 +9,7 @@ import { m } from "@/paraglide/messages"
 import type { ChartParams } from "@/types/charts"
 import type { DisplayConfig, IntervalType } from "@/types/display"
 
-type ChartDefinition = {
+type RecordChartDefinition = ChartDefinition & {
   name: string
   showScale: boolean
   intervals: IntervalType
@@ -52,10 +53,10 @@ export const RECORD_CHARTS = {
     intervals: "none",
     build: recordsTableChart,
   },
-} satisfies Record<string, ChartDefinition>
+} satisfies Record<string, RecordChartDefinition>
 
 export type RecordChartKey = keyof typeof RECORD_CHARTS
 
 export function isRecordChartKey(value: string): value is RecordChartKey {
-  return Object.hasOwn(RECORD_CHARTS, value)
+  return isChartKey(RECORD_CHARTS, value)
 }

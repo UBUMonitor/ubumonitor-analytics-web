@@ -2,6 +2,7 @@ import type { CourseGradeItemsResponseDto } from "@/backend/model"
 import { getCourseGrades, syncCourseGrades } from "@/backend/services/course-grades"
 import { watchCurrentCourse } from "@/stores/course-watcher.svelte"
 import { coursesStore } from "@/stores/courses.svelte"
+import { RequestGuard } from "@/stores/request-guard"
 import { filterByName } from "@/stores/selectable-helpers"
 import type { Course } from "@/types/courses"
 import type { Grades } from "@/types/grades"
@@ -13,7 +14,7 @@ class GradesStore {
 
   readonly filteredGrades = $derived(filterByName(this.grades, this.gradesFilter))
 
-  #requestId = 0
+  #requestGuard = new RequestGuard()
 
   constructor() {
     watchCurrentCourse((course) => {
@@ -29,12 +30,12 @@ class GradesStore {
   }
 
   async #load(course: Course, request: Promise<CourseGradeItemsResponseDto>) {
-    const requestId = ++this.#requestId
+    const requestId = this.#requestGuard.next()
     this.isLoading = true
 
     try {
       const { gradeItems } = await request
-      if (requestId !== this.#requestId) return
+      if (!this.#requestGuard.isCurrent(requestId)) return
 
       this.grades = gradeItems.map((item) => ({
         ...item,
@@ -42,9 +43,9 @@ class GradesStore {
         checked: false,
       }))
     } catch (error) {
-      if (requestId === this.#requestId) console.error(error)
+      if (this.#requestGuard.isCurrent(requestId)) console.error(error)
     } finally {
-      if (requestId === this.#requestId) this.isLoading = false
+      if (this.#requestGuard.isCurrent(requestId)) this.isLoading = false
     }
   }
 
@@ -54,7 +55,7 @@ class GradesStore {
   }
 
   clear() {
-    this.#requestId++
+    this.#requestGuard.invalidate()
     this.isLoading = false
     this.grades = []
     this.gradesFilter = ""

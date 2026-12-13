@@ -1,4 +1,5 @@
 import { m } from "@/paraglide/messages"
+import { tooltipImage, tooltipRow } from "@/services/display/tooltip"
 import { getGradesByUser } from "@/services/grades/grade-values"
 import type { GradesChartParams } from "@/types/charts"
 import type { DisplayConfig } from "@/types/display"
@@ -15,9 +16,6 @@ interface UserPoint {
   userName: string
   imageUrl: string
 }
-
-const row = (marker: string, label: string, value: string | number) =>
-  `<div style="margin-top:10px">${marker}<span style="margin-left:2px">${label}</span><span style="float:right;margin-left:20px;font-weight:900">${value}</span></div>`
 
 export async function gradesBoxplotChart({
   courseId,
@@ -78,9 +76,9 @@ export async function gradesBoxplotChart({
           if (p.seriesType === "scatter") {
             const { itemName, userName, imageUrl, value } = p.data as UserPoint
 
-            const image = `<img src="${format.encodeHTML(imageUrl)}" width="100" height="100" style="border-radius:4px;object-fit:cover">`
+            const image = tooltipImage(imageUrl)
 
-            return `<div style="line-height:1">${image}<div style="margin-top:10px">${format.encodeHTML(userName)}</div>${row(marker, format.encodeHTML(itemName), round2(value[1]))}</div>`
+            return `<div style="line-height:1">${image}<div style="margin-top:10px">${format.encodeHTML(userName)}</div>${tooltipRow(marker, format.encodeHTML(itemName), round2(value[1]))}</div>`
           }
 
           // Box: the last 5 entries are [min, Q1, median, Q3, max],
@@ -96,13 +94,13 @@ export async function gradesBoxplotChart({
           const mean = round2(values.reduce((sum, v) => sum + v, 0) / values.length)
 
           return `<div style="line-height:1"><div>${format.encodeHTML(names[p.dataIndex]!)}</div>${[
-            row(marker, "n", values.length),
-            row(marker, m.max(), max),
-            row(marker, "Q3", q3),
-            row(marker, m.median(), median),
-            row(marker, "Q1", q1),
-            row(marker, m.min(), min),
-            row(marker, m.mean(), mean),
+            tooltipRow(marker, "n", values.length),
+            tooltipRow(marker, m.max(), max),
+            tooltipRow(marker, "Q3", q3),
+            tooltipRow(marker, m.median(), median),
+            tooltipRow(marker, "Q1", q1),
+            tooltipRow(marker, m.min(), min),
+            tooltipRow(marker, m.mean(), mean),
           ].join("")}</div>`
         },
       },

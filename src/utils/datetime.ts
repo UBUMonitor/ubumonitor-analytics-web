@@ -82,3 +82,7 @@ export function containsInterval({ daysFrom, daysTo = 0 }: { daysFrom?: number; 
     return interval.contains(date)
   }
 }
+
+export function fromSeconds(seconds?: number): DateTime<true> | undefined {
+  return seconds ? (DateTime.fromSeconds(seconds) as DateTime<true>) : undefined
+}
