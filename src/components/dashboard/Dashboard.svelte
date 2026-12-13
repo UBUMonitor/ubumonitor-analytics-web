@@ -1,6 +1,6 @@
 <script lang="ts">
-  import InfoSelector from "@/components/InfoSelector.svelte"
   import CourseSelector from "@/components/courses/CourseSelector.svelte"
+  import InfoSelector from "@/components/dashboard/InfoSelector.svelte"
   import Display from "@/components/display/Display.svelte"
   import UserSelector from "@/components/users/UsersSelector.svelte"
 </script>

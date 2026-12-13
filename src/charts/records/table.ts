@@ -1,6 +1,6 @@
 import type { CourseLogsListRequestDto } from "@/backend/model"
 import { searchCourseLogs } from "@/backend/services/course-logs"
-import UserAvatar from "@/components/records/UserAvatar.svelte"
+import UserAvatar from "@/components/display/cells/UserAvatar.svelte"
 import { m } from "@/paraglide/messages"
 import type { TableColumn } from "@/services/display/table"
 import { buildFilters, hasNoSelection } from "@/services/records/logs-statistics"

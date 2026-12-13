@@ -7,7 +7,7 @@
   import { check } from "@tauri-apps/plugin-updater"
   import { Toaster } from "svelte-sonner"
 
-  const dashboard = import("@/components/Dashboard.svelte")
+  const dashboard = import("@/components/dashboard/Dashboard.svelte")
 
   check().then((update) => update && dialogStore.openDialog(UpdateDialog, { update }))
 </script>
