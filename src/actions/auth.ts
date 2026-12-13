@@ -21,7 +21,7 @@ export async function validateHost(host: string) {
   }
 
   if (!result.enableMobileWebService || !result.enableWebServices) {
-    throw new AppError("MOODLE_UNSOPPORTED")
+    throw new AppError("MOODLE_UNSUPPORTED")
   }
 
   if (result.maintenanceEnabled) {
