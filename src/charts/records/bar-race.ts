@@ -1,4 +1,5 @@
-import { requestLogsStatistics, type ChartParams } from "@/services/records/shared"
+import { requestLogsStatistics } from "@/services/records/logs-statistics"
+import type { ChartParams } from "@/types/charts"
 import type { DisplayConfig } from "@/types/display"
 import { formatSlot, intervalSlots } from "@/utils/datetime"
 import { DateTime } from "luxon"

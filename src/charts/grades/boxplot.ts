@@ -1,5 +1,6 @@
 import { m } from "@/paraglide/messages"
-import { getGradesByUser, type GradesChartParams } from "@/services/grades/charts/shared"
+import { getGradesByUser } from "@/services/grades/grade-values"
+import type { GradesChartParams } from "@/types/charts"
 import type { DisplayConfig } from "@/types/display"
 import { round2 } from "@/utils/math"
 import { format } from "echarts/core"

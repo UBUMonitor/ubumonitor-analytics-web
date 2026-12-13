@@ -1,9 +1,6 @@
-import {
-  EMPTY_CHART_MAX_Y,
-  getStrategy,
-  requestLogsStatistics,
-  type ChartParams,
-} from "@/services/records/shared"
+import { EMPTY_CHART_MAX_Y, requestLogsStatistics } from "@/services/records/logs-statistics"
+import { getStrategy } from "@/services/records/record-strategies"
+import type { ChartParams } from "@/types/charts"
 import type { DisplayConfig } from "@/types/display"
 
 export async function recordsTotalChart(params: ChartParams): Promise<DisplayConfig> {

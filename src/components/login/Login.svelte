@@ -1,10 +1,11 @@
 <script lang="ts">
+  import { validateHost } from "@/actions/auth"
   import AppForm from "@/components/login/AppForm.svelte"
   import LocaleSelector from "@/components/login/LocaleSelector.svelte"
   import WebForm from "@/components/login/WebForm.svelte"
   import { getErrorMessage } from "@/error/errors"
   import { m } from "@/paraglide/messages"
-  import { validateHost, type TypeOfLogin } from "@/services/login"
+  import type { TypeOfLogin } from "@/types/auth"
   import { ArrowRightIcon, CircleXIcon, LinkIcon, SquarePenIcon } from "@lucide/svelte"
   import { onMount } from "svelte"
 

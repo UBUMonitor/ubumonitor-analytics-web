@@ -1,7 +1,7 @@
+import { gradesBoxplotChart } from "@/charts/grades/boxplot"
+import { gradesRadarChart } from "@/charts/grades/radar"
 import { m } from "@/paraglide/messages"
-import { gradesBoxplotChart } from "@/services/grades/charts/boxplot"
-import { gradesRadarChart } from "@/services/grades/charts/radar"
-import type { GradesChartParams } from "@/services/grades/charts/shared"
+import type { GradesChartParams } from "@/types/charts"
 import type { DisplayConfig } from "@/types/display"
 
 type ChartDefinition = {

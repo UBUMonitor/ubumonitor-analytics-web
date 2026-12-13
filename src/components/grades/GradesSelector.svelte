@@ -1,8 +1,8 @@
 <script lang="ts">
   import SafeImage from "../shared/SafeImage.svelte"
+  import { GRADE_CHARTS, isGradeChartKey } from "@/charts/grades"
   import SelectorPanel from "@/components/records/SelectorPanel.svelte"
   import { m } from "@/paraglide/messages"
-  import { GRADE_CHARTS, isGradeChartKey } from "@/services/grades/charts"
   import { coursesStore } from "@/stores/courses.svelte"
   import { displayStore } from "@/stores/display.svelte"
   import { gradesStore } from "@/stores/grades.svelte"

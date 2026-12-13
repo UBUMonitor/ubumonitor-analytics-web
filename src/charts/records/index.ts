@@ -1,11 +1,11 @@
+import { recordsBarRaceChart } from "@/charts/records/bar-race"
+import { recordsCumulativeChart } from "@/charts/records/cumulative"
+import { recordsHeatmapChart } from "@/charts/records/heatmap"
+import { recordsRelativeCumulativeChart } from "@/charts/records/relative-cumulative"
+import { recordsTableChart } from "@/charts/records/table"
+import { recordsTotalChart } from "@/charts/records/total"
 import { m } from "@/paraglide/messages"
-import { recordsBarRaceChart } from "@/services/records/charts/bar-race"
-import { recordsCumulativeChart } from "@/services/records/charts/cumulative"
-import { recordsHeatmapChart } from "@/services/records/charts/heatmap"
-import { recordsRelativeCumulativeChart } from "@/services/records/charts/relativeCumulative"
-import { recordsTotalChart } from "@/services/records/charts/total"
-import type { ChartParams } from "@/services/records/shared"
-import { recordsTableChart } from "@/services/records/table"
+import type { ChartParams } from "@/types/charts"
 import type { DisplayConfig, IntervalType } from "@/types/display"
 
 type ChartDefinition = {

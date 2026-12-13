@@ -1,9 +1,6 @@
-import { buildCumulativeData, buildUserSeries, lineChartBase } from "@/services/records/charts/line"
-import {
-  EMPTY_CHART_MAX_Y,
-  requestLogsStatistics,
-  type ChartParams,
-} from "@/services/records/shared"
+import { buildCumulativeData, buildUserSeries, lineChartBase } from "@/charts/records/line-helpers"
+import { EMPTY_CHART_MAX_Y, requestLogsStatistics } from "@/services/records/logs-statistics"
+import type { ChartParams } from "@/types/charts"
 import type { DisplayConfig } from "@/types/display"
 import { round2 } from "@/utils/math"
 

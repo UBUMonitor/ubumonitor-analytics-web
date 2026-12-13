@@ -1,6 +1,7 @@
 import type { ECOption } from "@/services/display/echarts"
 import { basicTooltip } from "@/services/display/tooltip"
-import type { ChartParams, Row } from "@/services/records/shared"
+import type { Row } from "@/services/records/logs-statistics"
+import type { ChartParams } from "@/types/charts"
 import type { User } from "@/types/users"
 import { formatSlot, intervalSlots, type StatsInterval } from "@/utils/datetime"
 import { round2 } from "@/utils/math"

@@ -1,8 +1,8 @@
 <script lang="ts">
+  import { webLogin } from "@/actions/auth"
   import PasswordInput from "@/components/shared/PasswordInput.svelte"
   import { getErrorMessage } from "@/error/errors"
   import { m } from "@/paraglide/messages"
-  import { webLogin } from "@/services/login"
   import { CircleXIcon, DatabaseIcon } from "@lucide/svelte"
   import { onMount } from "svelte"
   import type { EventHandler } from "svelte/elements"

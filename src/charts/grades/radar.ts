@@ -1,10 +1,7 @@
 import type { GradeItemDto } from "@/backend/model"
 import { m } from "@/paraglide/messages"
-import {
-  getGradesByUser,
-  type GradesByUser,
-  type GradesChartParams,
-} from "@/services/grades/charts/shared"
+import { getGradesByUser, type GradesByUser } from "@/services/grades/grade-values"
+import type { GradesChartParams } from "@/types/charts"
 import type { DisplayConfig } from "@/types/display"
 
 type GradeValue = number | null
