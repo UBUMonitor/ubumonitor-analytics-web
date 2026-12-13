@@ -1,4 +1,4 @@
-import { basicTooltip } from "@/services/display/utils"
+import { basicTooltip } from "@/services/display/tooltip"
 import { requestLogsStatistics, type ChartParams } from "@/services/records/shared"
 import type { DisplayConfig } from "@/types/display"
 import { formatSlot, intervalSlots } from "@/utils/datetime"

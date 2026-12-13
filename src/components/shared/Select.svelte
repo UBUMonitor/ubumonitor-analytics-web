@@ -1,5 +1,6 @@
 <script lang="ts" generics="T extends SelectableItem">
-  import { buildIdTree, type IdTreeNode, type SelectableItem } from "@/utils/utils"
+  import type { SelectableItem } from "@/types/selectable"
+  import { buildIdTree, type IdTreeNode } from "@/utils/id-tree"
   import { ChevronRightIcon } from "@lucide/svelte"
   import type { Snippet } from "svelte"
   import type { ClassValue } from "svelte/elements"

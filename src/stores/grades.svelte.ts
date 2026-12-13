@@ -2,7 +2,7 @@ import type { CourseGradeItemsResponseDto } from "@/backend/model"
 import { getCourseGrades, syncCourseGrades } from "@/backend/services/course-grades"
 import { watchCurrentCourse } from "@/stores/course-watcher.svelte"
 import { coursesStore } from "@/stores/courses.svelte"
-import { filterByName } from "@/stores/utils"
+import { filterByName } from "@/stores/selectable-helpers"
 import type { Course } from "@/types/courses"
 import type { Grades } from "@/types/grades"
 

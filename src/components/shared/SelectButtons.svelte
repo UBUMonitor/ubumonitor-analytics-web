@@ -1,6 +1,6 @@
 <script lang="ts">
   import { m } from "@/paraglide/messages"
-  import type { SelectableItem } from "@/utils/utils"
+  import type { SelectableItem } from "@/types/selectable"
   import { ListChecksIcon, ListIcon } from "@lucide/svelte"
   import type { ClassValue } from "svelte/elements"
 

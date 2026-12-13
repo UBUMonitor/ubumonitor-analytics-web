@@ -1,5 +1,10 @@
 import { m } from "@/paraglide/messages"
-import { BackendError } from "@/utils/orvalFetch"
+
+export class BackendError extends Error {
+  constructor(code: string) {
+    super(code)
+  }
+}
 
 export class AppError extends Error {
   constructor(code: string) {

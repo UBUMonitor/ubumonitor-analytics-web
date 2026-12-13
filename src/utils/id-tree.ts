@@ -1,12 +1,3 @@
-export interface SelectableItem {
-  id: number
-  checked: boolean
-}
-
-export interface NamedSelectableItem extends SelectableItem {
-  name: string
-}
-
 interface FlatNode {
   readonly id: number
   readonly parentId?: number

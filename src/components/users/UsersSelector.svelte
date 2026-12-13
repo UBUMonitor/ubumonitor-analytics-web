@@ -4,7 +4,7 @@
   import SelectButtons from "@/components/shared/SelectButtons.svelte"
   import { m } from "@/paraglide/messages"
   import { usersStore } from "@/stores/users.svelte"
-  import { type NamedSelectableItem } from "@/utils/utils"
+  import type { NamedSelectableItem } from "@/types/selectable"
   import {
     ClockIcon,
     FunnelIcon,

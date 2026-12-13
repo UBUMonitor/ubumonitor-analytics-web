@@ -1,8 +1,6 @@
 import { format } from "echarts"
 import type { TooltipMarker } from "echarts/types/src/util/format.js"
 
-export const round2 = (value: number): number => Math.round(value * 100) / 100
-
 const { encodeHTML } = format
 
 type BasicTooltipParams = {

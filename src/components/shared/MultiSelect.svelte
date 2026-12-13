@@ -1,5 +1,5 @@
 <script lang="ts" generics="T extends SelectableItem">
-  import type { SelectableItem } from "@/utils/utils"
+  import type { SelectableItem } from "@/types/selectable"
   import type { Snippet } from "svelte"
 
   interface Props {

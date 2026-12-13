@@ -9,7 +9,7 @@ import {
   withChecked,
   withCheckedAndTranslate,
   withTranslate,
-} from "@/stores/utils"
+} from "@/stores/selectable-helpers"
 import type {
   RecordComponent,
   RecordEvent,

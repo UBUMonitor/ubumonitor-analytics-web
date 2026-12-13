@@ -1,8 +1,9 @@
 import type { ECOption } from "@/services/display/echarts"
-import { basicTooltip, round2 } from "@/services/display/utils"
+import { basicTooltip } from "@/services/display/tooltip"
 import type { ChartParams, Row } from "@/services/records/shared"
 import type { User } from "@/types/users"
 import { formatSlot, intervalSlots, type StatsInterval } from "@/utils/datetime"
+import { round2 } from "@/utils/math"
 import type { CallbackDataParams } from "echarts/types/src/util/types.js"
 
 type Slots = ReturnType<typeof intervalSlots>

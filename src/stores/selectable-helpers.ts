@@ -1,5 +1,5 @@
+import type { NamedSelectableItem } from "@/types/selectable"
 import { includeIntl, sortCompare, translateCode } from "@/utils/i18n"
-import type { NamedSelectableItem } from "@/utils/utils"
 
 export function withChecked<T>(items?: T[]): (T & { checked: boolean })[] {
   if (!items) return []

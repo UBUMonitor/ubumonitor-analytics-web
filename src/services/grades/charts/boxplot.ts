@@ -1,7 +1,7 @@
 import { m } from "@/paraglide/messages"
-import { round2 } from "@/services/display/utils"
 import { getGradesByUser, type GradesChartParams } from "@/services/grades/charts/shared"
 import type { DisplayConfig } from "@/types/display"
+import { round2 } from "@/utils/math"
 import { format } from "echarts/core"
 
 const BOX_WIDTH = 0.6

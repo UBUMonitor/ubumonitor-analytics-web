@@ -3,11 +3,11 @@ import { getCourseEnrollments, syncCourseEnrollments } from "@/backend/services/
 import { m } from "@/paraglide/messages"
 import { watchCurrentCourse } from "@/stores/course-watcher.svelte"
 import { coursesStore } from "@/stores/courses.svelte"
-import { withChecked } from "@/stores/utils"
+import { withChecked } from "@/stores/selectable-helpers"
+import type { NamedSelectableItem } from "@/types/selectable"
 import type { Connection, User } from "@/types/users"
 import { containsInterval } from "@/utils/datetime"
 import { includeIntl, sortCompare } from "@/utils/i18n"
-import type { NamedSelectableItem } from "@/utils/utils"
 import { DateTime } from "luxon"
 
 // Built by a factory so labels are re-evaluated (and checks reset) on every course change.

@@ -1,11 +1,6 @@
 import type { ErrorResponse } from "@/backend/model"
+import { BackendError } from "@/error/errors"
 import { loginStore } from "@/stores/login.svelte"
-
-export class BackendError extends Error {
-  constructor(code: string) {
-    super(code)
-  }
-}
 
 export async function orvalFetch<T>(url: string, options: RequestInit = {}) {
   const token = loginStore.token

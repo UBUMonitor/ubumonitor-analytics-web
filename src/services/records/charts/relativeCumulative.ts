@@ -1,4 +1,3 @@
-import { round2 } from "@/services/display/utils"
 import { buildCumulativeData, buildUserSeries, lineChartBase } from "@/services/records/charts/line"
 import {
   EMPTY_CHART_MAX_Y,
@@ -6,6 +5,7 @@ import {
   type ChartParams,
 } from "@/services/records/shared"
 import type { DisplayConfig } from "@/types/display"
+import { round2 } from "@/utils/math"
 
 export async function recordsRelativeCumulativeChart(params: ChartParams): Promise<DisplayConfig> {
   const { interval, userItems } = params
