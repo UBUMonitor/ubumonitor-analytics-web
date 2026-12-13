@@ -3,14 +3,9 @@ import { getCourseContent, syncCourseContent } from "@/backend/services/course-c
 import { getCourseLogFilters, syncCourseLogs } from "@/backend/services/course-logs"
 import { watchCurrentCourse } from "@/stores/course-watcher.svelte"
 import { coursesStore } from "@/stores/courses.svelte"
+import { mapLogs, mapModules, mapSections } from "@/stores/records/mappings"
 import { RequestGuard } from "@/stores/request-guard"
-import {
-  filterByName,
-  filterChecked,
-  withChecked,
-  withCheckedAndTranslate,
-  withTranslate,
-} from "@/stores/selectable-helpers"
+import { filterByName, filterChecked } from "@/stores/selectable-helpers"
 import type {
   RecordComponent,
   RecordEvent,
@@ -21,7 +16,6 @@ import type {
   RecordType,
   Selection,
 } from "@/types/records"
-import { sortCompare, translateCode } from "@/utils/i18n"
 
 class RecordsStore {
   isLoading = $state(false)
@@ -126,29 +120,16 @@ class RecordsStore {
   }
 
   #applyContent({ sections }: CourseContentResponseDto) {
-    this.allSections = withChecked(sections)
-    this.allModules = withChecked(
-      sections.flatMap(({ modules, id }) =>
-        modules.map((module) => ({ ...module, sectionId: id })),
-      ),
-    )
+    this.allSections = mapSections(sections)
+    this.allModules = mapModules(sections)
   }
 
   #applyLogs({ column }: CourseLogsResponseDto) {
-    this.allComponents = withCheckedAndTranslate(column.components)
-    this.allEvents = column.events.map((event) => ({
-      ...event,
-      name: translateCode(event.code),
-    }))
-    this.allComponentsEvents = column.componentsEvents
-      .map((item, index) => ({
-        ...item,
-        id: index,
-        name: translateCode(item.component.code) + " - " + translateCode(item.event.code),
-        checked: false,
-      }))
-      .sort((x, y) => sortCompare(x.name, y.name))
-    this.allOrigins = withTranslate(column.origins)
+    const mapped = mapLogs(column)
+    this.allComponents = mapped.allComponents
+    this.allEvents = mapped.allEvents
+    this.allComponentsEvents = mapped.allComponentsEvents
+    this.allOrigins = mapped.allOrigins
   }
 
   async sync() {

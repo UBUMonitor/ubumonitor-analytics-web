@@ -1,41 +1,14 @@
 import type { CourseEnrollmentsResponseDto } from "@/backend/model"
 import { getCourseEnrollments, syncCourseEnrollments } from "@/backend/services/course-enrollments"
-import { m } from "@/paraglide/messages"
 import { watchCurrentCourse } from "@/stores/course-watcher.svelte"
 import { coursesStore } from "@/stores/courses.svelte"
 import { RequestGuard } from "@/stores/request-guard"
 import { withChecked } from "@/stores/selectable-helpers"
+import { createConnections, filterUsers } from "@/stores/users/connections"
 import type { NamedSelectableItem } from "@/types/selectable"
 import type { Connection, User } from "@/types/users"
-import { containsInterval, fromSeconds } from "@/utils/datetime"
-import { includeIntl, sortCompare } from "@/utils/i18n"
-
-const createConnections = (): Connection[] => [
-  {
-    id: 0,
-    name: m.date_range_within_days({ days: 2 }),
-    checked: false,
-    contains: containsInterval({ daysFrom: 2 }),
-  },
-  {
-    id: 1,
-    name: m.date_range_between_days_ago({ minDays: 3, maxDays: 6 }),
-    checked: false,
-    contains: containsInterval({ daysTo: 3, daysFrom: 6 }),
-  },
-  {
-    id: 2,
-    name: m.date_range_between_days_ago({ minDays: 7, maxDays: 12 }),
-    checked: false,
-    contains: containsInterval({ daysTo: 7, daysFrom: 12 }),
-  },
-  {
-    id: 3,
-    name: m.date_range_older_than({ days: 13 }),
-    checked: false,
-    contains: containsInterval({ daysTo: 13 }),
-  },
-]
+import { fromSeconds } from "@/utils/datetime"
+import { sortCompare } from "@/utils/i18n"
 
 class UsersStore {
   isLoading = $state(false)
@@ -49,29 +22,7 @@ class UsersStore {
   connections = $state<Connection[]>(createConnections())
 
   readonly filteredUsers = $derived.by(() => {
-    const rolesIds = new Set(this.roles.filter(({ checked }) => checked).map(({ id }) => id))
-    const groupsIds = new Set(this.groups.filter(({ checked }) => checked).map(({ id }) => id))
-    const connectionsIntervals = this.connections.filter(({ checked }) => checked)
-
-    if (
-      rolesIds.size === 0 &&
-      groupsIds.size === 0 &&
-      this.userFilter === "" &&
-      connectionsIntervals.length === 0
-    ) {
-      return this.users
-    }
-
-    return this.users.filter(({ roles, groups, name, lastCourseAccess }) => {
-      const matchesRole = rolesIds.size === 0 || roles.some((r) => rolesIds.has(r))
-      const matchesGroup = groupsIds.size === 0 || groups.some((g) => groupsIds.has(g))
-      const matchesFilter = this.userFilter === "" || includeIntl(name, this.userFilter)
-      const matchesConnection =
-        connectionsIntervals.length === 0 ||
-        connectionsIntervals.some(({ contains }) => contains(lastCourseAccess))
-
-      return matchesRole && matchesGroup && matchesFilter && matchesConnection
-    })
+    return filterUsers(this.users, this.roles, this.groups, this.userFilter, this.connections)
   })
 
   readonly selectedUsers = $derived(this.filteredUsers.filter(({ checked }) => checked))
