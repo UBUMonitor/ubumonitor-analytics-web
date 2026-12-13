@@ -1,7 +1,5 @@
 import { getCourseGradeValues } from "@/backend/services/course-grades"
-import type { GradesChartParams } from "@/types/charts"
-
-export type { GradesChartParams } from "@/types/charts"
+import type { GradesChartParams } from "@/charts/grades"
 
 // userId -> gradeId -> percentage
 export type GradesByUser = Map<number, Map<number, number>>

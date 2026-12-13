@@ -1,9 +1,9 @@
+import type { ChartParams } from "@/charts/records"
 import { buildCumulativeData, buildUserSeries, lineChartBase } from "@/charts/records/line-helpers"
 import { DASHED_MEAN_STYLE } from "@/charts/shared/constants"
 import { m } from "@/paraglide/messages"
 import { EMPTY_CHART_MAX_Y, requestLogsStatistics } from "@/services/records/logs-statistics"
-import type { ChartParams } from "@/types/charts"
-import type { DisplayConfig } from "@/types/display"
+import type { DisplayConfig } from "@/stores/display.svelte"
 
 export async function recordsCumulativeChart(params: ChartParams): Promise<DisplayConfig> {
   const { interval, userItems } = params

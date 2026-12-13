@@ -7,8 +7,8 @@
   import { coursesStore } from "@/stores/courses.svelte"
   import { displayStore } from "@/stores/display.svelte"
   import { recordsStore } from "@/stores/records.svelte"
+  import type { RecordType } from "@/stores/records.svelte"
   import { usersStore } from "@/stores/users.svelte"
-  import type { RecordType } from "@/types/records"
   import { FolderIcon } from "@lucide/svelte"
   import type { Snippet } from "svelte"
 

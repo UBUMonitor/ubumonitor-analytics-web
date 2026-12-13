@@ -1,5 +1,4 @@
-import { coursesStore } from "@/stores/courses.svelte"
-import type { Course } from "@/types/courses"
+import { coursesStore, type Course } from "@/stores/courses.svelte"
 import { untrack } from "svelte"
 
 /**

@@ -1,7 +1,7 @@
+import type { ChartParams } from "@/charts/records"
 import { basicTooltip } from "@/services/display/tooltip"
 import { requestLogsStatistics } from "@/services/records/logs-statistics"
-import type { ChartParams } from "@/types/charts"
-import type { DisplayConfig } from "@/types/display"
+import type { DisplayConfig } from "@/stores/display.svelte"
 import { formatSlot, intervalSlots } from "@/utils/datetime"
 import type { CallbackDataParams } from "echarts/types/src/util/types.js"
 

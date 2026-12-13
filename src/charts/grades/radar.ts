@@ -1,10 +1,10 @@
 import type { GradeItemDto } from "@/backend/model"
+import type { GradesChartParams } from "@/charts/grades"
 import { DASHED_MEAN_STYLE, SCROLL_LEGEND } from "@/charts/shared/constants"
 import { m } from "@/paraglide/messages"
 import { EMPTY_CHART_CONFIG } from "@/services/display/config"
 import { getGradesByUser, type GradesByUser } from "@/services/grades/grade-values"
-import type { GradesChartParams } from "@/types/charts"
-import type { DisplayConfig } from "@/types/display"
+import type { DisplayConfig } from "@/stores/display.svelte"
 
 type GradeValue = number | null
 

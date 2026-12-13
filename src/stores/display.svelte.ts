@@ -1,14 +1,28 @@
 import { EMPTY_CHART_CONFIG } from "@/services/display/config"
+import type { ECOption } from "@/services/display/echarts"
+import type { TableOption } from "@/services/display/table"
 import { watchCurrentCourse } from "@/stores/course-watcher.svelte"
-import type { DisplayConfig, DisplayOption, IntervalType } from "@/types/display"
 import { StatsInterval } from "@/utils/datetime"
 import { DateTime } from "luxon"
 import { untrack } from "svelte"
 
+export type DisplayConfig =
+  | {
+      type: "chart"
+      option: ECOption
+      onTimelineChanged?: (index: number) => Promise<ECOption>
+    }
+  | { type: "table"; option: TableOption }
+
+export interface DisplayOption {
+  value: string
+  name: string
+}
+
 const defaultFrom = () => DateTime.now().startOf("year")
 const defaultTo = () => DateTime.now().plus({ day: 1 }).startOf("day")
 
-const intervals = {
+const INTERVALS = {
   none: [],
   all: [
     StatsInterval.HOURLY,
@@ -19,6 +33,8 @@ const intervals = {
   ],
   timeline: [StatsInterval.DAILY, StatsInterval.WEEKLY, StatsInterval.MONTHLY],
 } as const satisfies Record<string, StatsInterval[]>
+
+export type IntervalType = keyof typeof INTERVALS
 
 class DisplayStore {
   config = $state.raw<DisplayConfig>(EMPTY_CHART_CONFIG)
@@ -45,7 +61,7 @@ class DisplayStore {
   }
 
   setInterval(type: IntervalType) {
-    this.intervalOptions = intervals[type]
+    this.intervalOptions = INTERVALS[type]
 
     untrack(() => (this.interval = this.intervalOptions.at(-1) ?? "MONTHLY"))
   }

@@ -1,15 +1,17 @@
-import type { CourseGradeItemsResponseDto } from "@/backend/model"
+import type { CourseGradeItemsResponseDto, GradeItemDto } from "@/backend/model"
 import { getCourseGrades, syncCourseGrades } from "@/backend/services/course-grades"
 import { watchCurrentCourse } from "@/stores/course-watcher.svelte"
 import { coursesStore } from "@/stores/courses.svelte"
+import type { Course } from "@/stores/courses.svelte"
 import { RequestGuard } from "@/stores/request-guard"
-import { filterByName } from "@/stores/selectable-helpers"
-import type { Course } from "@/types/courses"
-import type { Grades } from "@/types/grades"
+import { filterByName } from "@/utils/selectable"
+import type { NamedSelectableItem } from "@/utils/selectable"
+
+export type GradeItem = GradeItemDto & NamedSelectableItem
 
 class GradesStore {
   isLoading = $state(false)
-  grades = $state<Grades[]>([])
+  grades = $state<GradeItem[]>([])
   gradesFilter = $state("")
 
   readonly filteredGrades = $derived(filterByName(this.grades, this.gradesFilter))

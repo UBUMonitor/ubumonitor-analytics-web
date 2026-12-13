@@ -1,8 +1,8 @@
 import { m } from "@/paraglide/messages"
-import type { NamedSelectableItem } from "@/types/selectable"
-import type { Connection, User } from "@/types/users"
+import type { Connection, User } from "@/stores/users.svelte"
 import { containsInterval } from "@/utils/datetime"
 import { includeIntl } from "@/utils/i18n"
+import type { NamedSelectableItem } from "@/utils/selectable"
 
 export function createConnections(): Connection[] {
   return [

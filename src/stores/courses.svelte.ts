@@ -1,10 +1,17 @@
 import { syncCurrentUserEnrollments } from "@/backend/services/user-enrollments"
 import { loginStore } from "@/stores/login.svelte"
 import { RequestGuard } from "@/stores/request-guard"
-import type { Course } from "@/types/courses"
 import { fromSeconds } from "@/utils/datetime"
 import { DateTime } from "luxon"
 import { untrack } from "svelte"
+
+export interface Course {
+  id: number
+  name: string
+  startDate?: DateTime<true>
+  endDate?: DateTime<true>
+  lastSync?: DateTime<true>
+}
 
 class CoursesStore {
   courses = $state.raw<Course[]>([])

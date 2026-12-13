@@ -1,8 +1,8 @@
+import type { GradesChartParams } from "@/charts/grades"
 import { m } from "@/paraglide/messages"
 import { tooltipImage, tooltipRow } from "@/services/display/tooltip"
 import { getGradesByUser } from "@/services/grades/grade-values"
-import type { GradesChartParams } from "@/types/charts"
-import type { DisplayConfig } from "@/types/display"
+import type { DisplayConfig } from "@/stores/display.svelte"
 import { round2 } from "@/utils/math"
 import { format } from "echarts/core"
 

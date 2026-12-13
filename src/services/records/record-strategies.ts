@@ -3,7 +3,7 @@ import type {
   CourseLogsStatisticsResponseRowDto,
   CourseLogsStatisticsRequestDtoFieldsItem,
 } from "@/backend/model"
-import type { ItemByType, RecordType } from "@/types/records"
+import type { ItemByType, RecordType } from "@/stores/records.svelte"
 
 export type Row = CourseLogsStatisticsResponseRowDto
 export type Field = CourseLogsStatisticsRequestDtoFieldsItem

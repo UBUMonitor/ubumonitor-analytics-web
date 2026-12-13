@@ -1,13 +1,13 @@
 import type { CourseLogsListRequestDto } from "@/backend/model"
 import { searchCourseLogs } from "@/backend/services/course-logs"
+import type { ChartParams } from "@/charts/records"
 import UserAvatar from "@/components/display/cells/UserAvatar.svelte"
 import { m } from "@/paraglide/messages"
 import type { TableColumn } from "@/services/display/table"
 import { buildFilters, hasNoSelection } from "@/services/records/logs-statistics"
+import type { DisplayConfig } from "@/stores/display.svelte"
 import { recordsStore } from "@/stores/records.svelte"
 import { usersStore } from "@/stores/users.svelte"
-import type { ChartParams } from "@/types/charts"
-import type { DisplayConfig } from "@/types/display"
 import { DateTime } from "luxon"
 
 const TABLE_COLUMNS = [

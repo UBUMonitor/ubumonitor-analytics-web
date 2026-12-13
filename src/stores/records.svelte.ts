@@ -1,21 +1,40 @@
-import type { CourseContentResponseDto, CourseLogsResponseDto } from "@/backend/model"
+import type {
+  CourseContentModuleDto,
+  CourseContentResponseDto,
+  CourseContentSectionDto,
+  CourseLogsResponseDto,
+  LogColumnComponentsEventsInnerDto,
+  LogComponentDto,
+  LogEventDto,
+  OriginDto,
+} from "@/backend/model"
 import { getCourseContent, syncCourseContent } from "@/backend/services/course-content"
 import { getCourseLogFilters, syncCourseLogs } from "@/backend/services/course-logs"
 import { watchCurrentCourse } from "@/stores/course-watcher.svelte"
 import { coursesStore } from "@/stores/courses.svelte"
 import { mapLogs, mapModules, mapSections } from "@/stores/records/mappings"
 import { RequestGuard } from "@/stores/request-guard"
-import { filterByName, filterChecked } from "@/stores/selectable-helpers"
-import type {
-  RecordComponent,
-  RecordEvent,
-  ComponentEvent,
-  Section,
-  Module,
-  Origin,
-  RecordType,
-  Selection,
-} from "@/types/records"
+import { filterByName, filterChecked } from "@/utils/selectable"
+import type { NamedSelectableItem } from "@/utils/selectable"
+
+export type RecordType = "components" | "events" | "sections" | "modules"
+export type RecordComponent = LogComponentDto & NamedSelectableItem
+export type RecordEvent = LogEventDto
+export type RecordComponentEvent = LogColumnComponentsEventsInnerDto & NamedSelectableItem
+export type RecordSection = CourseContentSectionDto & NamedSelectableItem
+export type RecordModule = CourseContentModuleDto & NamedSelectableItem & { sectionId: number }
+export type RecordOrigin = OriginDto
+
+export type ItemByType = {
+  components: RecordComponent
+  events: RecordComponentEvent
+  sections: RecordSection
+  modules: RecordModule
+}
+
+export type Selection = {
+  [K in RecordType]: { selectedInfo: K; selectedItems: ItemByType[K][] }
+}[RecordType]
 
 class RecordsStore {
   isLoading = $state(false)
@@ -46,7 +65,7 @@ class RecordsStore {
   allEvents = $state.raw<RecordEvent[]>([])
   readonly eventsMap = $derived(new Map(this.allEvents.map((event) => [event.id, event])))
 
-  allComponentsEvents = $state<ComponentEvent[]>([])
+  allComponentsEvents = $state<RecordComponentEvent[]>([])
   componentsEventsFilter = $state("")
   readonly componentsEvents = $derived(
     filterByName(this.allComponentsEvents, this.componentsEventsFilter),
@@ -55,7 +74,7 @@ class RecordsStore {
     new Map(this.allComponentsEvents.map((item) => [item.event.id, item.event])),
   )
 
-  allSections = $state<Section[]>([])
+  allSections = $state<RecordSection[]>([])
   sectionsFilter = $state("")
   sectionsHidden = $state(false)
   readonly sections = $derived(
@@ -65,7 +84,7 @@ class RecordsStore {
   )
   readonly sectionsMap = $derived(new Map(this.allSections.map((section) => [section.id, section])))
 
-  allModules = $state<Module[]>([])
+  allModules = $state<RecordModule[]>([])
   modulesFilter = $state("")
   modulesHidden = $state(false)
   readonly modules = $derived(
@@ -75,7 +94,7 @@ class RecordsStore {
   )
   readonly modulesMap = $derived(new Map(this.allModules.map((module) => [module.id, module])))
 
-  allOrigins = $state.raw<Origin[]>([])
+  allOrigins = $state.raw<RecordOrigin[]>([])
   readonly originsMap = $derived(new Map(this.allOrigins.map((origin) => [origin.id, origin])))
 
   #requestGuard = new RequestGuard()

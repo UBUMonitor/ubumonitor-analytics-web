@@ -1,7 +1,7 @@
+import type { ChartParams } from "@/charts/records"
 import { EMPTY_CHART_MAX_Y, requestLogsStatistics } from "@/services/records/logs-statistics"
 import { getStrategy } from "@/services/records/record-strategies"
-import type { ChartParams } from "@/types/charts"
-import type { DisplayConfig } from "@/types/display"
+import type { DisplayConfig } from "@/stores/display.svelte"
 
 export async function recordsTotalChart(params: ChartParams): Promise<DisplayConfig> {
   const { selectedInfo, selectedItems } = params

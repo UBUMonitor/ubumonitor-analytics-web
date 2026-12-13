@@ -1,4 +1,3 @@
-import { isChartKey, type ChartDefinition } from "@/charts/chart-registry"
 import { recordsBarRaceChart } from "@/charts/records/bar-race"
 import { recordsCumulativeChart } from "@/charts/records/cumulative"
 import { recordsHeatmapChart } from "@/charts/records/heatmap"
@@ -6,10 +5,22 @@ import { recordsRelativeCumulativeChart } from "@/charts/records/relative-cumula
 import { recordsTableChart } from "@/charts/records/table"
 import { recordsTotalChart } from "@/charts/records/total"
 import { m } from "@/paraglide/messages"
-import type { ChartParams } from "@/types/charts"
-import type { DisplayConfig, IntervalType } from "@/types/display"
+import type { DisplayConfig, IntervalType } from "@/stores/display.svelte"
+import type { Selection } from "@/stores/records.svelte"
+import type { User } from "@/stores/users.svelte"
+import type { StatsInterval } from "@/utils/datetime"
+import type { DateTime } from "luxon"
 
-type RecordChartDefinition = ChartDefinition & {
+export type ChartParams = Selection & {
+  courseId?: number
+  from: DateTime<true>
+  to: DateTime<true>
+  userItems: User[]
+  interval: StatsInterval
+  scale: number
+}
+
+type RecordChartDefinition = {
   name: string
   showScale: boolean
   intervals: IntervalType
@@ -58,5 +69,5 @@ export const RECORD_CHARTS = {
 export type RecordChartKey = keyof typeof RECORD_CHARTS
 
 export function isRecordChartKey(value: string): value is RecordChartKey {
-  return isChartKey(RECORD_CHARTS, value)
+  return Object.hasOwn(RECORD_CHARTS, value)
 }

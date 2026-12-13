@@ -5,8 +5,8 @@ import type {
   CourseLogsStatisticsFiltersDto,
 } from "@/backend/model"
 import { getCourseLogStatistics } from "@/backend/services/course-logs"
+import type { ChartParams } from "@/charts/records"
 import { getStrategy } from "@/services/records/record-strategies"
-import type { ChartParams } from "@/types/charts"
 import type { StatsInterval } from "@/utils/datetime"
 
 export type Row = CourseLogsStatisticsResponseRowDto

@@ -3,12 +3,24 @@ import { getCourseEnrollments, syncCourseEnrollments } from "@/backend/services/
 import { watchCurrentCourse } from "@/stores/course-watcher.svelte"
 import { coursesStore } from "@/stores/courses.svelte"
 import { RequestGuard } from "@/stores/request-guard"
-import { withChecked } from "@/stores/selectable-helpers"
 import { createConnections, filterUsers } from "@/stores/users/connections"
-import type { NamedSelectableItem } from "@/types/selectable"
-import type { Connection, User } from "@/types/users"
 import { fromSeconds } from "@/utils/datetime"
 import { sortCompare } from "@/utils/i18n"
+import { withChecked } from "@/utils/selectable"
+import type { NamedSelectableItem } from "@/utils/selectable"
+import type { DateTime } from "luxon"
+
+export interface User extends NamedSelectableItem {
+  imageUrl: string
+  lastAccess?: DateTime
+  lastCourseAccess?: DateTime
+  roles: number[]
+  groups: number[]
+}
+
+export interface Connection extends NamedSelectableItem {
+  contains: (date?: DateTime) => boolean
+}
 
 class UsersStore {
   isLoading = $state(false)

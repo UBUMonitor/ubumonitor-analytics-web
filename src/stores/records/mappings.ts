@@ -1,20 +1,20 @@
 import type { CourseLogsResponseDto, CourseContentSectionDto } from "@/backend/model"
-import { withChecked, withCheckedAndTranslate, withTranslate } from "@/stores/selectable-helpers"
 import type {
   RecordComponent,
   RecordEvent,
-  ComponentEvent,
-  Section,
-  Module,
-  Origin,
-} from "@/types/records"
+  RecordComponentEvent,
+  RecordSection,
+  RecordModule,
+  RecordOrigin,
+} from "@/stores/records.svelte"
 import { sortCompare, translateCode } from "@/utils/i18n"
+import { withChecked, withCheckedAndTranslate, withTranslate } from "@/utils/selectable"
 
-export function mapSections(sections: CourseContentSectionDto[]): Section[] {
+export function mapSections(sections: CourseContentSectionDto[]): RecordSection[] {
   return withChecked(sections)
 }
 
-export function mapModules(sections: CourseContentSectionDto[]): Module[] {
+export function mapModules(sections: CourseContentSectionDto[]): RecordModule[] {
   return withChecked(
     sections.flatMap(({ modules, id }) => modules.map((module) => ({ ...module, sectionId: id }))),
   )
@@ -26,7 +26,7 @@ export function mapLogs(column: CourseLogsResponseDto["column"]) {
     ...event,
     name: translateCode(event.code),
   }))
-  const allComponentsEvents: ComponentEvent[] = column.componentsEvents
+  const allComponentsEvents: RecordComponentEvent[] = column.componentsEvents
     .map((item, index) => ({
       ...item,
       id: index,
@@ -34,7 +34,7 @@ export function mapLogs(column: CourseLogsResponseDto["column"]) {
       checked: false,
     }))
     .sort((x, y) => sortCompare(x.name, y.name))
-  const allOrigins: Origin[] = withTranslate(column.origins)
+  const allOrigins: RecordOrigin[] = withTranslate(column.origins)
 
   return { allComponents, allEvents, allComponentsEvents, allOrigins }
 }
