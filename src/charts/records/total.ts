@@ -1,6 +1,5 @@
 import type { ChartParams } from "@/charts/records"
-import { EMPTY_CHART_MAX_Y, requestLogsStatistics } from "@/services/records/logs-statistics"
-import { getStrategy } from "@/services/records/record-strategies"
+import { EMPTY_CHART_MAX_Y, getStrategy, requestLogsStatistics } from "@/charts/records/shared"
 import type { DisplayConfig } from "@/stores/display.svelte"
 
 export async function recordsTotalChart(params: ChartParams): Promise<DisplayConfig> {

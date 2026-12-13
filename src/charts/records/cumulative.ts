@@ -1,8 +1,8 @@
+import { DASHED_MEAN_STYLE } from "@/charts/common"
 import type { ChartParams } from "@/charts/records"
 import { buildCumulativeData, buildUserSeries, lineChartBase } from "@/charts/records/line-helpers"
-import { DASHED_MEAN_STYLE } from "@/charts/shared/constants"
+import { EMPTY_CHART_MAX_Y, requestLogsStatistics } from "@/charts/records/shared"
 import { m } from "@/paraglide/messages"
-import { EMPTY_CHART_MAX_Y, requestLogsStatistics } from "@/services/records/logs-statistics"
 import type { DisplayConfig } from "@/stores/display.svelte"
 
 export async function recordsCumulativeChart(params: ChartParams): Promise<DisplayConfig> {

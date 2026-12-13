@@ -1,8 +1,8 @@
+import { round2 } from "@/charts/common"
 import type { ChartParams } from "@/charts/records"
 import { buildCumulativeData, buildUserSeries, lineChartBase } from "@/charts/records/line-helpers"
-import { EMPTY_CHART_MAX_Y, requestLogsStatistics } from "@/services/records/logs-statistics"
+import { EMPTY_CHART_MAX_Y, requestLogsStatistics } from "@/charts/records/shared"
 import type { DisplayConfig } from "@/stores/display.svelte"
-import { round2 } from "@/utils/math"
 
 export async function recordsRelativeCumulativeChart(params: ChartParams): Promise<DisplayConfig> {
   const { interval, userItems } = params

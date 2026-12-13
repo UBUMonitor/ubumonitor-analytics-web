@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { CellProps } from "@/services/display/table"
+  import type { CellProps } from "@/lib/table"
   import { usersStore } from "@/stores/users.svelte"
 
   let { value, row }: CellProps = $props()

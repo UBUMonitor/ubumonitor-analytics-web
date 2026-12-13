@@ -1,12 +1,7 @@
 <script lang="ts">
   import DebouncedInput from "@/components/shared/DebouncedInput.svelte"
+  import { features, renderValue, type DynamicRow, type TableOption } from "@/lib/table"
   import { m } from "@/paraglide/messages"
-  import {
-    features,
-    renderValue,
-    type DynamicRow,
-    type TableOption,
-  } from "@/services/display/table"
   import { createTable, FlexRender, renderComponent, type ColumnDef } from "@tanstack/svelte-table"
   import { createVirtualizer } from "@tanstack/svelte-virtual"
   import { get } from "svelte/store"

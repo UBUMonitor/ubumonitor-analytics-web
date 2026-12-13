@@ -1,7 +1,21 @@
+import type { DisplayConfig } from "@/stores/display.svelte"
 import { format } from "echarts"
 import type { TooltipMarker } from "echarts/types/src/util/format.js"
 
 const { encodeHTML } = format
+
+export const EMPTY_CHART_CONFIG: DisplayConfig = { type: "chart", option: {} }
+export const DASHED_MEAN_STYLE = {
+  lineStyle: { type: "dashed" as const },
+  itemStyle: { color: "#000000" },
+} as const
+export const SCROLL_LEGEND = {
+  type: "scroll" as const,
+  top: "top" as const,
+  left: "center" as const,
+} as const
+
+export const round2 = (value: number): number => Math.round(value * 100) / 100
 
 type BasicTooltipParams = {
   userName: string

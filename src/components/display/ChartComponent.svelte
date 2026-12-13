@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { getErrorMessage } from "@/error/errors"
-  import echarts, { type ECOption } from "@/services/display/echarts"
+  import echarts, { type ECOption } from "@/lib/echarts"
+  import { getErrorMessage } from "@/utils/errors"
   import { toast } from "svelte-sonner"
   import type { Attachment } from "svelte/attachments"
 

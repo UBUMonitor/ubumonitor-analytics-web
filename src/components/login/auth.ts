@@ -1,10 +1,10 @@
 import { loginWithCredentials, loginWithSso, logoutSession } from "@/backend/services/auth"
 import { getCheckServiceHealthUrl } from "@/backend/services/health"
 import BackendErrorDialog from "@/components/dialogs/BackendErrorDialog.svelte"
-import { AppError } from "@/error/errors"
 import { coursesStore } from "@/stores/courses.svelte"
 import { dialogStore } from "@/stores/dialog.svelte"
 import { loginStore } from "@/stores/login.svelte"
+import { AppError } from "@/utils/errors"
 import { invoke } from "@tauri-apps/api/core"
 import ky from "ky"
 

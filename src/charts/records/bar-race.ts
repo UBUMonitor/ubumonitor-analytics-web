@@ -1,5 +1,5 @@
 import type { ChartParams } from "@/charts/records"
-import { requestLogsStatistics } from "@/services/records/logs-statistics"
+import { requestLogsStatistics } from "@/charts/records/shared"
 import type { DisplayConfig } from "@/stores/display.svelte"
 import { formatSlot, intervalSlots } from "@/utils/datetime"
 import { DateTime } from "luxon"

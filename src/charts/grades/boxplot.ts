@@ -1,9 +1,8 @@
+import { round2, tooltipImage, tooltipRow } from "@/charts/common"
 import type { GradesChartParams } from "@/charts/grades"
+import { getGradesByUser } from "@/charts/grades/shared"
 import { m } from "@/paraglide/messages"
-import { tooltipImage, tooltipRow } from "@/services/display/tooltip"
-import { getGradesByUser } from "@/services/grades/grade-values"
 import type { DisplayConfig } from "@/stores/display.svelte"
-import { round2 } from "@/utils/math"
 import { format } from "echarts/core"
 
 const BOX_WIDTH = 0.6

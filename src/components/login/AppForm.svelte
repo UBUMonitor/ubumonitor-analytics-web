@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { appLogin } from "@/actions/auth"
   import DatabasePasswordInput from "@/components/login/DatabasePasswordInput.svelte"
+  import { appLogin } from "@/components/login/auth"
   import ErrorAlert from "@/components/shared/ErrorAlert.svelte"
   import PasswordInput from "@/components/shared/PasswordInput.svelte"
-  import { getErrorMessage } from "@/error/errors"
   import { m } from "@/paraglide/messages"
+  import { getErrorMessage } from "@/utils/errors"
   import { KeyRoundIcon, UserIcon } from "@lucide/svelte"
   import { onMount } from "svelte"
   import type { EventHandler } from "svelte/elements"

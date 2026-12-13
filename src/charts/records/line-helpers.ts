@@ -1,11 +1,9 @@
+import { basicTooltip, round2, SCROLL_LEGEND } from "@/charts/common"
 import type { ChartParams } from "@/charts/records"
-import { SCROLL_LEGEND } from "@/charts/shared/constants"
-import type { ECOption } from "@/services/display/echarts"
-import { basicTooltip } from "@/services/display/tooltip"
-import type { Row } from "@/services/records/logs-statistics"
+import type { Row } from "@/charts/records/shared"
+import type { ECOption } from "@/lib/echarts"
 import type { User } from "@/stores/users.svelte"
 import { formatSlot, intervalSlots, type StatsInterval } from "@/utils/datetime"
-import { round2 } from "@/utils/math"
 import type { CallbackDataParams } from "echarts/types/src/util/types.js"
 
 type Slots = ReturnType<typeof intervalSlots>

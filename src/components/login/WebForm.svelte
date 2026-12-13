@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { webLogin } from "@/actions/auth"
   import DatabasePasswordInput from "@/components/login/DatabasePasswordInput.svelte"
+  import { webLogin } from "@/components/login/auth"
   import ErrorAlert from "@/components/shared/ErrorAlert.svelte"
-  import { getErrorMessage } from "@/error/errors"
   import { m } from "@/paraglide/messages"
+  import { getErrorMessage } from "@/utils/errors"
   import { onMount } from "svelte"
   import type { EventHandler } from "svelte/elements"
 
