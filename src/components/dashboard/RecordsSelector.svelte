@@ -38,7 +38,7 @@
     const { showScale, intervals, build } = RECORD_CHARTS[key]
 
     displayStore.showScale = showScale
-    displayStore.setInterval(intervals)
+    displayStore.setIntervalType(intervals)
 
     build({
       courseId: coursesStore.currentCourse?.id,

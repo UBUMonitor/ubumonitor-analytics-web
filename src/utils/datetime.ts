@@ -24,7 +24,7 @@ const INTERVAL_CONFIG: Record<StatsInterval, { unit: DateTimeUnit; format: strin
   DAY_OF_WEEK: { unit: "day", format: "E" },
 }
 
-export function intervalSlots(interval: StatsInterval, start: DateTime, end: DateTime): string[] {
+export function intervalSlots(interval: StatsInterval, start: DateTime, end: DateTime) {
   const { unit, format } = INTERVAL_CONFIG[interval]
 
   const slots = Interval.fromDateTimes(start.startOf(unit), end)
@@ -36,6 +36,17 @@ export function intervalSlots(interval: StatsInterval, start: DateTime, end: Dat
   }
 
   return slots
+}
+
+export function intervalSlotsWithEnd(interval: StatsInterval, start: DateTime, end: DateTime) {
+  const { unit, format } = INTERVAL_CONFIG[interval]
+
+  return Interval.fromDateTimes(start.startOf(unit), end)
+    .splitBy({ [unit]: 1 })
+    .map((slot) => ({
+      label: formatSlot(interval, slot.start!.toFormat(format)),
+      end: slot.end!,
+    }))
 }
 
 const DAY_FORMAT: DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" }

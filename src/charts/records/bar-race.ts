@@ -1,8 +1,7 @@
 import type { ChartParams } from "@/charts/records"
 import { requestLogsStatistics } from "@/charts/records/shared"
 import type { DisplayConfig } from "@/stores/display.svelte"
-import { formatSlot, intervalSlots } from "@/utils/datetime"
-import { DateTime } from "luxon"
+import { intervalSlotsWithEnd } from "@/utils/datetime"
 
 type BarRaceDatum = {
   id: number
@@ -12,30 +11,8 @@ type BarRaceDatum = {
   dateLabel: string
 }
 
-type BarRaceFrame = {
-  label: string
-  end: DateTime<true>
-}
-
-function isValidDateTime(date: DateTime): date is DateTime<true> {
-  return date.isValid
-}
-
-function frameEnd(slot: string, to: DateTime) {
-  const end = DateTime.min(DateTime.fromISO(slot).plus({ day: 1 }).minus({ second: 1 }), to)
-  if (!isValidDateTime(end)) throw new Error("Invalid bar race frame date")
-  return end
-}
-
-function barRaceFrames(params: ChartParams): BarRaceFrame[] {
-  return intervalSlots(params.interval, params.from, params.to).map((slot) => ({
-    label: formatSlot(params.interval, slot),
-    end: frameEnd(slot, params.to),
-  }))
-}
-
 export async function recordsBarRaceChart(params: ChartParams): Promise<DisplayConfig> {
-  const frames = barRaceFrames(params)
+  const frames = intervalSlotsWithEnd(params.interval, params.from, params.to)
 
   const rich = Object.fromEntries(
     params.userItems.map((u) => [

@@ -5,7 +5,6 @@ import { coursesStore } from "@/stores/courses.svelte"
 import { watchCurrentCourse } from "@/stores/store-helpers.svelte"
 import { StatsInterval } from "@/utils/datetime"
 import { DateTime } from "luxon"
-import { untrack } from "svelte"
 
 export type DisplayConfig =
   | {
@@ -50,8 +49,9 @@ class DisplayStore {
   from = $state.raw(defaultFrom())
   to = $state.raw(defaultTo())
 
-  intervalOptions = $state<StatsInterval[]>([])
+  intervalType = $state<IntervalType>("all")
   interval = $state<StatsInterval>("MONTHLY")
+  intervalOptions = $derived(INTERVALS[this.intervalType])
 
   scale = $state(60)
 
@@ -70,10 +70,16 @@ class DisplayStore {
     )
   }
 
-  setInterval(type: IntervalType) {
-    this.intervalOptions = INTERVALS[type]
+  setIntervalType(type: IntervalType) {
+    if (type === this.intervalType) return
 
-    untrack(() => (this.interval = this.intervalOptions.at(-1) ?? "MONTHLY"))
+    this.intervalType = type
+
+    const intervals: readonly StatsInterval[] = INTERVALS[type]
+
+    if (!intervals.includes(this.interval)) {
+      this.interval = intervals.at(-1) ?? "MONTHLY"
+    }
   }
 }
 

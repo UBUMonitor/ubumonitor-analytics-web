@@ -55,7 +55,7 @@
         {#if displayStore.intervalOptions.length > 0}
           <label class="select select-sm">
             <span class="label">{m.group_by()}</span>
-            <select bind:value={displayStore.interval}>
+            <select name="interval" bind:value={displayStore.interval}>
               {#each displayStore.intervalOptions as interval (interval)}
                 <option value={interval}>{intervalLabel(interval)}</option>
               {/each}
