@@ -1,7 +1,7 @@
 import type { ECOption } from "@/services/display/echarts"
 import { basicTooltip, round2 } from "@/services/display/utils"
 import type { ChartParams, Row } from "@/services/records/shared"
-import type { User } from "@/stores/users.svelte"
+import type { User } from "@/types/users"
 import { formatSlot, intervalSlots, type StatsInterval } from "@/utils/datetime"
 import type { CallbackDataParams } from "echarts/types/src/util/types.js"
 

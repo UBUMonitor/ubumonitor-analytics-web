@@ -5,10 +5,11 @@ import type {
   CourseLogsStatisticsResponseRowDto,
 } from "@/backend/model"
 import { getCourseLogStatistics } from "@/backend/services/course-logs"
-import type { ItemByType, RecordType, Selection } from "@/stores/records.svelte"
-import type { User } from "@/stores/users.svelte"
+import type { ChartParams } from "@/types/charts"
+import type { ItemByType, RecordType } from "@/types/records"
 import type { StatsInterval } from "@/utils/datetime"
-import type { DateTime } from "luxon"
+
+export type { ChartParams } from "@/types/charts"
 
 export type Row = CourseLogsStatisticsResponseRowDto
 export type Field = CourseLogsStatisticsRequestDtoFieldsItem
@@ -16,15 +17,6 @@ export type Filters = CourseLogsStatisticsFiltersDto
 type AnyItem = ItemByType[RecordType]
 
 export const EMPTY_CHART_MAX_Y = 10
-
-export type ChartParams = Selection & {
-  courseId?: number
-  from: DateTime<true>
-  to: DateTime<true>
-  userItems: User[]
-  interval: StatsInterval
-  scale: number
-}
 
 // ---------------------------------------------------------------------------
 // Per-record-type strategies

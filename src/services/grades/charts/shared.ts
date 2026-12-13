@@ -1,12 +1,7 @@
-import type { GradeItemDto } from "@/backend/model"
 import { getCourseGradeValues } from "@/backend/services/course-grades"
-import type { User } from "@/stores/users.svelte"
+import type { GradesChartParams } from "@/types/charts"
 
-export type GradesChartParams = {
-  courseId?: number
-  gradeItems: GradeItemDto[]
-  userItems: User[]
-}
+export type { GradesChartParams } from "@/types/charts"
 
 // userId -> gradeId -> percentage
 export type GradesByUser = Map<number, Map<number, number>>

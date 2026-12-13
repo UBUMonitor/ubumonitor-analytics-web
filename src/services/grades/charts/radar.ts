@@ -5,7 +5,7 @@ import {
   type GradesByUser,
   type GradesChartParams,
 } from "@/services/grades/charts/shared"
-import type { DisplayConfig } from "@/stores/display.svelte"
+import type { DisplayConfig } from "@/types/display"
 
 type GradeValue = number | null
 

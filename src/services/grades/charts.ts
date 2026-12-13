@@ -2,7 +2,7 @@ import { m } from "@/paraglide/messages"
 import { gradesBoxplotChart } from "@/services/grades/charts/boxplot"
 import { gradesRadarChart } from "@/services/grades/charts/radar"
 import type { GradesChartParams } from "@/services/grades/charts/shared"
-import type { DisplayConfig } from "@/stores/display.svelte"
+import type { DisplayConfig } from "@/types/display"
 
 type ChartDefinition = {
   name: string

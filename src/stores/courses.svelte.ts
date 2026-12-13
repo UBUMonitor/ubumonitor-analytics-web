@@ -1,15 +1,8 @@
 import { syncCurrentUserEnrollments } from "@/backend/services/user-enrollments"
 import { loginStore } from "@/stores/login.svelte"
+import type { Course } from "@/types/courses"
 import { DateTime } from "luxon"
 import { untrack } from "svelte"
-
-export interface Course {
-  id: number
-  name: string
-  startDate?: DateTime<true>
-  endDate?: DateTime<true>
-  lastSync?: DateTime<true>
-}
 
 const fromSeconds = (seconds?: number) =>
   seconds ? (DateTime.fromSeconds(seconds) as DateTime<true>) : undefined

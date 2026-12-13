@@ -4,7 +4,7 @@ import {
   requestLogsStatistics,
   type ChartParams,
 } from "@/services/records/shared"
-import type { DisplayConfig } from "@/stores/display.svelte"
+import type { DisplayConfig } from "@/types/display"
 
 export async function recordsTotalChart(params: ChartParams): Promise<DisplayConfig> {
   const { selectedInfo, selectedItems } = params

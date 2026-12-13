@@ -6,7 +6,7 @@ import { recordsRelativeCumulativeChart } from "@/services/records/charts/relati
 import { recordsTotalChart } from "@/services/records/charts/total"
 import type { ChartParams } from "@/services/records/shared"
 import { recordsTableChart } from "@/services/records/table"
-import type { DisplayConfig, IntervalType } from "@/stores/display.svelte"
+import type { DisplayConfig, IntervalType } from "@/types/display"
 
 type ChartDefinition = {
   name: string

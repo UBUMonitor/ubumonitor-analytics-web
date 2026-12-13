@@ -1,13 +1,4 @@
-import type {
-  CourseContentModuleDto,
-  CourseContentResponseDto,
-  CourseContentSectionDto,
-  CourseLogsResponseDto,
-  LogColumnComponentsEventsInnerDto,
-  LogComponentDto,
-  LogEventDto,
-  OriginDto,
-} from "@/backend/model"
+import type { CourseContentResponseDto, CourseLogsResponseDto } from "@/backend/model"
 import { getCourseContent, syncCourseContent } from "@/backend/services/course-content"
 import { getCourseLogFilters, syncCourseLogs } from "@/backend/services/course-logs"
 import { watchCurrentCourse } from "@/stores/course-watcher.svelte"
@@ -19,29 +10,17 @@ import {
   withCheckedAndTranslate,
   withTranslate,
 } from "@/stores/utils"
+import type {
+  RecordComponent,
+  RecordEvent,
+  ComponentEvent,
+  Section,
+  Module,
+  Origin,
+  RecordType,
+  Selection,
+} from "@/types/records"
 import { sortCompare, translateCode } from "@/utils/i18n"
-import type { NamedSelectableItem } from "@/utils/utils"
-
-export type RecordType = "components" | "events" | "sections" | "modules"
-
-export type Component = LogComponentDto & NamedSelectableItem
-export type Event = LogEventDto
-export type ComponentEvent = LogColumnComponentsEventsInnerDto & NamedSelectableItem
-export type Section = CourseContentSectionDto & NamedSelectableItem
-export type Module = CourseContentModuleDto & NamedSelectableItem & { sectionId: number }
-export type Origin = OriginDto
-
-export type ItemByType = {
-  components: Component
-  events: ComponentEvent
-  sections: Section
-  modules: Module
-}
-
-/** Discriminated union: `selectedInfo` determines the type of `selectedItems`. */
-export type Selection = {
-  [K in RecordType]: { selectedInfo: K; selectedItems: ItemByType[K][] }
-}[RecordType]
 
 class RecordsStore {
   isLoading = $state(false)
@@ -62,14 +41,14 @@ class RecordsStore {
     }
   })
 
-  allComponents = $state<Component[]>([])
+  allComponents = $state<RecordComponent[]>([])
   componentsFilter = $state("")
   readonly components = $derived(filterByName(this.allComponents, this.componentsFilter))
   readonly componentsMap = $derived(
     new Map(this.allComponents.map((component) => [component.id, component])),
   )
 
-  allEvents = $state.raw<Event[]>([])
+  allEvents = $state.raw<RecordEvent[]>([])
   readonly eventsMap = $derived(new Map(this.allEvents.map((event) => [event.id, event])))
 
   allComponentsEvents = $state<ComponentEvent[]>([])

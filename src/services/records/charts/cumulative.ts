@@ -5,7 +5,7 @@ import {
   requestLogsStatistics,
   type ChartParams,
 } from "@/services/records/shared"
-import type { DisplayConfig } from "@/stores/display.svelte"
+import type { DisplayConfig } from "@/types/display"
 
 export async function recordsCumulativeChart(params: ChartParams): Promise<DisplayConfig> {
   const { interval, userItems } = params

@@ -5,8 +5,9 @@
   import { isRecordChartKey, RECORD_CHARTS } from "@/services/records/charts"
   import { coursesStore } from "@/stores/courses.svelte"
   import { displayStore } from "@/stores/display.svelte"
-  import { recordsStore, type RecordType } from "@/stores/records.svelte"
+  import { recordsStore } from "@/stores/records.svelte"
   import { usersStore } from "@/stores/users.svelte"
+  import type { RecordType } from "@/types/records"
   import { ComponentIcon, FolderIcon } from "@lucide/svelte"
   import type { Snippet } from "svelte"
 

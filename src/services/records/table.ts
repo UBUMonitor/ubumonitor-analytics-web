@@ -4,9 +4,9 @@ import UserAvatar from "@/components/records/UserAvatar.svelte"
 import { m } from "@/paraglide/messages"
 import type { TableColumn } from "@/services/display/table"
 import { buildFilters, hasNoSelection, type ChartParams } from "@/services/records/shared"
-import type { DisplayConfig } from "@/stores/display.svelte"
 import { recordsStore } from "@/stores/records.svelte"
 import { usersStore } from "@/stores/users.svelte"
+import type { DisplayConfig } from "@/types/display"
 import { DateTime } from "luxon"
 
 const TABLE_COLUMNS = [

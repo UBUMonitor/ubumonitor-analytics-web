@@ -5,22 +5,11 @@ import { AppError } from "@/error/errors"
 import { coursesStore } from "@/stores/courses.svelte"
 import { dialogStore } from "@/stores/dialog.svelte"
 import { loginStore } from "@/stores/login.svelte"
+import type { SiteInfo } from "@/types/auth"
 import { invoke } from "@tauri-apps/api/core"
 import ky from "ky"
 
-export interface SiteInfo {
-  siteName: string
-  siteVersion?: string
-  siteUrl: string
-  typeOfLogin: TypeOfLogin
-  launchUrl?: string
-  enableMobileWebService?: boolean
-  enableWebServices?: boolean
-  maintenanceEnabled?: boolean
-  maintenanceMessage?: string
-}
-
-export type TypeOfLogin = "APP" | "BROWSER" | "EMBEDDED" | "UNKNOWN"
+export type { SiteInfo, TypeOfLogin } from "@/types/auth"
 
 export async function validateHost(host: string) {
   let result

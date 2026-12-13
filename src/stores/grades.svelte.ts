@@ -1,11 +1,10 @@
-import type { CourseGradeItemsResponseDto, GradeItemDto } from "@/backend/model"
+import type { CourseGradeItemsResponseDto } from "@/backend/model"
 import { getCourseGrades, syncCourseGrades } from "@/backend/services/course-grades"
 import { watchCurrentCourse } from "@/stores/course-watcher.svelte"
-import { coursesStore, type Course } from "@/stores/courses.svelte"
+import { coursesStore } from "@/stores/courses.svelte"
 import { filterByName } from "@/stores/utils"
-import type { NamedSelectableItem } from "@/utils/utils"
-
-export type Grades = GradeItemDto & NamedSelectableItem
+import type { Course } from "@/types/courses"
+import type { Grades } from "@/types/grades"
 
 class GradesStore {
   isLoading = $state(false)

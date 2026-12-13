@@ -1,6 +1,6 @@
 import { basicTooltip } from "@/services/display/utils"
 import { requestLogsStatistics, type ChartParams } from "@/services/records/shared"
-import type { DisplayConfig } from "@/stores/display.svelte"
+import type { DisplayConfig } from "@/types/display"
 import { formatSlot, intervalSlots } from "@/utils/datetime"
 import type { CallbackDataParams } from "echarts/types/src/util/types.js"
 
