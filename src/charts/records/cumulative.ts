@@ -28,7 +28,7 @@ export async function recordsCumulativeChart(params: ChartParams): Promise<Displ
   return {
     type: "chart",
     option: {
-      ...lineChartBase(interval, data.range),
+      ...lineChartBase(interval, data.slots),
       yAxis: {
         type: "value",
         min: 0,

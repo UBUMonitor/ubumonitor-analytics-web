@@ -1,10 +1,4 @@
-import {
-  DateTime,
-  Interval,
-  type DateTimeFormatOptions,
-  type DateTimeUnit,
-  type WeekdayNumbers,
-} from "luxon"
+import { DateTime, Interval, type DateTimeFormatOptions, type DateTimeUnit } from "luxon"
 
 export const StatsInterval = {
   HOURLY: "HOURLY",
@@ -29,24 +23,20 @@ export function intervalSlots(interval: StatsInterval, start: DateTime, end: Dat
 
   const slots = Interval.fromDateTimes(start.startOf(unit), end)
     .splitBy({ [unit]: 1 })
-    .map((slot) => slot.start!.toFormat(format))
+    .map((slot) => ({
+      code: slot.start!.toFormat(format),
+      label: formatSlot(interval, slot.start!),
+      start: slot.start!,
+      end: slot.end!,
+    }))
 
   if (interval === StatsInterval.DAY_OF_WEEK) {
-    return [...new Set(slots)].sort()
+    return [...new Map(slots.map((slot) => [slot.code, slot])).values()].sort(
+      (a, b) => Number(a.code) - Number(b.code),
+    )
   }
 
   return slots
-}
-
-export function intervalSlotsWithEnd(interval: StatsInterval, start: DateTime, end: DateTime) {
-  const { unit, format } = INTERVAL_CONFIG[interval]
-
-  return Interval.fromDateTimes(start.startOf(unit), end)
-    .splitBy({ [unit]: 1 })
-    .map((slot) => ({
-      label: formatSlot(interval, slot.start!.toFormat(format)),
-      end: slot.end!,
-    }))
 }
 
 const DAY_FORMAT: DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" }
@@ -59,14 +49,12 @@ const FORMAT_OPTIONS: Record<StatsInterval, DateTimeFormatOptions> = {
   DAY_OF_WEEK: { weekday: "long" },
 }
 
-export function formatSlot(interval: StatsInterval, slot: string): string {
+function formatSlot(interval: StatsInterval, date: DateTime): string {
   if (interval === StatsInterval.DAY_OF_WEEK) {
-    return DateTime.fromObject({ weekday: Number(slot) as WeekdayNumbers }).toLocaleString(
-      FORMAT_OPTIONS.DAY_OF_WEEK,
-    )
+    return date.toLocaleString(FORMAT_OPTIONS.DAY_OF_WEEK)
   }
 
-  return DateTime.fromISO(slot).toLocaleString(FORMAT_OPTIONS[interval])
+  return date.toLocaleString(FORMAT_OPTIONS[interval])
 }
 
 const DATE_TIME_INPUT_FORMAT = "yyyy-MM-dd'T'HH:mm:ss"
@@ -94,6 +82,6 @@ export function containsInterval({ daysFrom, daysTo = 0 }: { daysFrom?: number; 
   }
 }
 
-export function fromSeconds(seconds?: number): DateTime<true> | undefined {
+export function fromSeconds(seconds?: number) {
   return seconds ? (DateTime.fromSeconds(seconds) as DateTime<true>) : undefined
 }

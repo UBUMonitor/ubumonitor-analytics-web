@@ -15,7 +15,7 @@ export async function recordsRelativeCumulativeChart(params: ChartParams): Promi
   return {
     type: "chart",
     option: {
-      ...lineChartBase(interval, data.range),
+      ...lineChartBase(interval, data.slots),
       yAxis: {
         type: "value",
         min: isEmpty ? -EMPTY_CHART_MAX_Y : undefined,

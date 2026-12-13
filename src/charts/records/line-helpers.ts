@@ -3,13 +3,13 @@ import type { ChartParams } from "@/charts/records"
 import type { Row } from "@/charts/records/shared"
 import type { ECOption } from "@/lib/echarts"
 import type { User } from "@/stores/users.svelte"
-import { formatSlot, intervalSlots, type StatsInterval } from "@/utils/datetime"
+import { intervalSlots, type StatsInterval } from "@/utils/datetime"
 import type { CallbackDataParams } from "echarts/types/src/util/types.js"
 
 type Slots = ReturnType<typeof intervalSlots>
 
 export type CumulativeData = {
-  range: Slots
+  slots: Slots
   rangeLength: number
   matrix: Float64Array
   columnMean: number[]
@@ -23,11 +23,11 @@ type UserDatum = {
 
 export function buildCumulativeData(rows: Row[], params: ChartParams): CumulativeData {
   const { from, to, interval, userItems } = params
-  const range = intervalSlots(interval, from, to)
-  const rangeLength = range.length
+  const slots = intervalSlots(interval, from, to)
+  const rangeLength = slots.length
   const userCount = userItems.length
 
-  const dateIndex = new Map(range.map((date, i) => [date, i]))
+  const dateIndex = new Map(slots.map((slot, i) => [slot.code, i]))
   const userIndex = new Map(userItems.map((user, i) => [user.id, i]))
 
   const matrix = new Float64Array(userCount * rangeLength)
@@ -59,7 +59,7 @@ export function buildCumulativeData(rows: Row[], params: ChartParams): Cumulativ
     columnMean[t] = userCount > 0 ? round2(columnSum / userCount) : 0
   }
 
-  return { range, rangeLength, matrix, columnMean }
+  return { slots, rangeLength, matrix, columnMean }
 }
 
 export function buildUserSeries(
@@ -82,7 +82,7 @@ export function buildUserSeries(
   }))
 }
 
-export function lineChartBase(interval: StatsInterval, range: Slots): ECOption {
+export function lineChartBase(interval: StatsInterval, slots: Slots): ECOption {
   return {
     tooltip: {
       formatter: (tooltipParams) => {
@@ -92,7 +92,7 @@ export function lineChartBase(interval: StatsInterval, range: Slots): ECOption {
           userName: fullName,
           img,
           value,
-          name: formatSlot(interval, p.name),
+          name: p.name,
           marker: p.marker,
         })
       },
@@ -101,8 +101,7 @@ export function lineChartBase(interval: StatsInterval, range: Slots): ECOption {
     xAxis: {
       type: "category" as const,
       boundaryGap: false,
-      data: range,
-      axisLabel: { formatter: (value: string) => formatSlot(interval, value) },
+      data: slots.map(({ label }) => label),
     },
   }
 }

@@ -1,7 +1,7 @@
 import type { ChartParams } from "@/charts/records"
 import { requestLogsStatistics } from "@/charts/records/shared"
 import type { DisplayConfig } from "@/stores/display.svelte"
-import { intervalSlotsWithEnd } from "@/utils/datetime"
+import { intervalSlots } from "@/utils/datetime"
 
 type BarRaceDatum = {
   id: number
@@ -12,7 +12,7 @@ type BarRaceDatum = {
 }
 
 export async function recordsBarRaceChart(params: ChartParams): Promise<DisplayConfig> {
-  const frames = intervalSlotsWithEnd(params.interval, params.from, params.to)
+  const slots = intervalSlots(params.interval, params.from, params.to)
 
   const rich = Object.fromEntries(
     params.userItems.map((u) => [
@@ -48,7 +48,7 @@ export async function recordsBarRaceChart(params: ChartParams): Promise<DisplayC
         autoPlay: true,
         loop: false,
         playInterval: 2000,
-        data: frames.map(({ label }) => label),
+        data: slots.map(({ label }) => label),
       },
       xAxis: {
         show: false,
@@ -86,13 +86,10 @@ export async function recordsBarRaceChart(params: ChartParams): Promise<DisplayC
       },
     },
     onTimelineChanged: async (index) => {
-      const frame = frames[index]
-      if (!frame) return {}
+      const slot = slots[index]
+      if (!slot) return {}
 
-      const rows = await requestLogsStatistics(
-        { ...params, to: frame.end },
-        { fields: ["USER_ID"] },
-      )
+      const rows = await requestLogsStatistics({ ...params, to: slot.end }, { fields: ["USER_ID"] })
 
       const totals = new Map<number, number>()
       for (const row of rows) {
@@ -106,13 +103,13 @@ export async function recordsBarRaceChart(params: ChartParams): Promise<DisplayC
             value: totals.get(user.id) ?? 0,
             fullName: user.name,
             img: user.imageUrl,
-            dateLabel: frame.label,
+            dateLabel: slot.label,
           }) satisfies BarRaceDatum,
       )
 
       return {
         title: {
-          text: frame.label,
+          text: slot.label,
         },
         series: [{ data }],
       }

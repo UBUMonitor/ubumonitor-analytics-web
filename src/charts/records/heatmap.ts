@@ -2,7 +2,7 @@ import { basicTooltip } from "@/charts/common"
 import type { ChartParams } from "@/charts/records"
 import { requestLogsStatistics } from "@/charts/records/shared"
 import type { DisplayConfig } from "@/stores/display.svelte"
-import { formatSlot, intervalSlots } from "@/utils/datetime"
+import { intervalSlots } from "@/utils/datetime"
 import type { CallbackDataParams } from "echarts/types/src/util/types.js"
 
 const HEATMAP_SCALE_STEP = 5
@@ -15,9 +15,9 @@ type HeatMapDatum = {
 
 export async function recordsHeatmapChart(params: ChartParams): Promise<DisplayConfig> {
   const { interval, from, to, scale, userItems } = params
-  const range = intervalSlots(interval, from, to)
+  const slots = intervalSlots(interval, from, to)
 
-  const dateIndex = new Map(range.map((date, i) => [date, i]))
+  const dateIndex = new Map(slots.map((slot, i) => [slot.code, i]))
   const userIndex = new Map(userItems.map((user, i) => [user.id, i]))
 
   const rows = await requestLogsStatistics(params, { fields: ["USER_ID"], interval })
@@ -47,10 +47,11 @@ export async function recordsHeatmapChart(params: ChartParams): Promise<DisplayC
         formatter: (tooltipParams) => {
           const p = tooltipParams as CallbackDataParams
           const { fullName, img, value } = p.data as HeatMapDatum
+          console.log({ p })
           return basicTooltip({
             userName: fullName,
             img,
-            name: formatSlot(interval, p.name),
+            name: p.name,
             value: value[2],
             marker: p.marker,
           })
@@ -58,11 +59,10 @@ export async function recordsHeatmapChart(params: ChartParams): Promise<DisplayC
       },
       xAxis: {
         type: "category",
-        data: range,
+        data: slots.map(({ label }) => label),
         splitArea: { show: true },
         axisLabel: {
           rotate: 45,
-          formatter: (value: string) => formatSlot(interval, value),
         },
       },
       yAxis: {
