@@ -48,7 +48,7 @@ export async function appLogin(
   dbPassword: string,
   host: string,
 ) {
-  await health
+  await HEALTH
 
   const loginResponse = await loginWithCredentials({
     username,
@@ -73,7 +73,7 @@ interface Web {
 export async function webLogin(host: string, dbPassword: string, launchUrl: string) {
   const { url, cookies } = await invoke<Web>("open_moodle_login", { loginUrl: launchUrl })
 
-  await health
+  await HEALTH
 
   const response = await loginWithSso({
     host,
@@ -91,7 +91,7 @@ export async function logout() {
   await logoutSession()
 }
 
-const health = ky
+const HEALTH = ky
   .get(getCheckServiceHealthUrl(), {
     retry: {
       limit: 50,

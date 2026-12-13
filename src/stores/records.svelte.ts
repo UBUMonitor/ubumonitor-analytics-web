@@ -101,22 +101,29 @@ class RecordsStore {
   #requestGuard = new RequestGuard()
 
   constructor() {
-    watchCurrentCourse((course) => {
-      this.clear()
+    watchCurrentCourse(
+      () => coursesStore.currentCourseId,
+      () => coursesStore.currentCourse,
+      (course) => {
+        this.clear()
 
-      if (course == null) return
+        if (course == null) return
 
-      if (course.lastSync) {
-        void this.#load(getCourseContent(course.id), getCourseLogFilters(course.id))
-      } else {
-        void this.sync()
-      }
-    })
+        if (course.lastSync) {
+          void this.#load(getCourseContent(course.id), getCourseLogFilters(course.id))
+        } else {
+          void this.sync()
+        }
+      },
+    )
   }
 
   async #load(content: Promise<CourseContentResponseDto>, logs: Promise<CourseLogsResponseDto>) {
     const requestId = this.#requestGuard.next()
-    const isCurrent = () => this.#requestGuard.isCurrent(requestId)
+    const requestGuard = this.#requestGuard
+    function isCurrent() {
+      return requestGuard.isCurrent(requestId)
+    }
 
     this.isLoading = true
 

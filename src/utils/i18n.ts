@@ -25,10 +25,10 @@ export function includeIntl(text: string, search: string) {
 
 type MessageFn = (params?: Record<string, unknown>) => string
 
-const messages = m as unknown as Record<string, MessageFn | undefined>
+const MESSAGES = m as unknown as Record<string, MessageFn | undefined>
 
 export function translateCode(code: string, params?: Record<string, unknown>): string {
-  const message = messages[code]
+  const message = MESSAGES[code]
   return typeof message === "function" ? message(params) : code
 }
 

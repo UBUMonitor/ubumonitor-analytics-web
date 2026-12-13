@@ -2,8 +2,7 @@
   import AppForm from "@/components/login/AppForm.svelte"
   import LocaleSelector from "@/components/login/LocaleSelector.svelte"
   import WebForm from "@/components/login/WebForm.svelte"
-  import { validateHost } from "@/components/login/auth"
-  import type { TypeOfLogin } from "@/components/login/auth"
+  import { validateHost, type TypeOfLogin } from "@/components/login/auth"
   import ErrorAlert from "@/components/shared/ErrorAlert.svelte"
   import SubmitButton from "@/components/shared/SubmitButton.svelte"
   import { m } from "@/paraglide/messages"
@@ -19,9 +18,9 @@
   let typeOfLogin = $state<TypeOfLogin | null>(null)
   let launchUrl = $state<string | null | undefined>(null)
 
-  let hostInput: HTMLInputElement
+  let hostInput = $state<HTMLInputElement>()
 
-  const checkHost = async (host: string) => {
+  async function checkHost(host: string) {
     try {
       checkingHost = true
       errorHost = null
@@ -41,7 +40,7 @@
     }
   }
 
-  const submitHost = async (event: SubmitEvent) => {
+  async function handleSubmitHost(event: SubmitEvent) {
     event.preventDefault()
 
     if (hostDisabled) {
@@ -64,7 +63,7 @@
   <LocaleSelector class="ml-auto" />
   <img class="m-auto size-52 object-contain" src="/logo.png" alt="UBUMonitor Logo" />
 
-  <form class="join mb-2 w-full" onsubmit={submitHost}>
+  <form class="join mb-2 w-full" onsubmit={handleSubmitHost}>
     <label class="input join-item w-full">
       <LinkIcon />
       <input

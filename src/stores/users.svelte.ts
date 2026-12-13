@@ -116,23 +116,30 @@ class UsersStore {
   #requestGuard = new RequestGuard()
 
   constructor() {
-    watchCurrentCourse((course) => {
-      this.clear()
+    watchCurrentCourse(
+      () => coursesStore.currentCourseId,
+      () => coursesStore.currentCourse,
+      (course) => {
+        this.clear()
 
-      if (course == null) return
+        if (course == null) return
 
-      if (course.lastSync) {
-        void this.#load(getCourseEnrollments(course.id))
-      } else {
-        void this.#sync(course.id)
-      }
-    })
+        if (course.lastSync) {
+          void this.#load(getCourseEnrollments(course.id))
+        } else {
+          void this.#sync(course.id)
+        }
+      },
+    )
   }
 
   /** Returns `true` if the request succeeded, even if its result was discarded as stale. */
   async #load(request: Promise<CourseEnrollmentsResponseDto>): Promise<boolean> {
     const requestId = this.#requestGuard.next()
-    const isCurrent = () => this.#requestGuard.isCurrent(requestId)
+    const requestGuard = this.#requestGuard
+    function isCurrent() {
+      return requestGuard.isCurrent(requestId)
+    }
 
     this.isLoading = true
 

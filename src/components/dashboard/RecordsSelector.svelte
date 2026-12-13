@@ -6,8 +6,7 @@
   import { m } from "@/paraglide/messages"
   import { coursesStore } from "@/stores/courses.svelte"
   import { displayStore } from "@/stores/display.svelte"
-  import { recordsStore } from "@/stores/records.svelte"
-  import type { RecordType } from "@/stores/records.svelte"
+  import { recordsStore, type RecordType } from "@/stores/records.svelte"
   import { usersStore } from "@/stores/users.svelte"
   import type { Snippet } from "svelte"
 
@@ -81,7 +80,7 @@
 {#snippet events()}
   <SelectorPanel
     items={recordsStore.componentsEvents}
-    ariaLabel={m.events()}
+    ariaLabel={m.sections()}
     isLoading={recordsStore.isLoading}
     bind:filter={recordsStore.componentsEventsFilter}
   >
@@ -96,7 +95,7 @@
 {#snippet sections()}
   <SelectorPanel
     items={recordsStore.sections}
-    ariaLabel={m.events()}
+    ariaLabel={m.modules()}
     isLoading={recordsStore.isLoading}
     bind:filter={recordsStore.sectionsFilter}
     bind:hidden={recordsStore.sectionsHidden}

@@ -26,7 +26,7 @@
 
 <main class="flex size-full flex-col">
   <TabRadios
-    name="diplay_tab"
+    name="display_tab"
     variant="box"
     options={displayStore.display}
     bind:value={displayStore.selectedDisplay}

@@ -8,7 +8,6 @@
   import { getErrorMessage } from "@/utils/errors"
   import { KeyRoundIcon, UserIcon } from "@lucide/svelte"
   import { onMount } from "svelte"
-  import type { EventHandler } from "svelte/elements"
 
   interface Props {
     host: string
@@ -20,10 +19,10 @@
 
   let username = $derived(localStorage.getItem(`username:${host}`) ?? "")
 
-  let usernameInput: HTMLInputElement
+  let usernameInput = $state<HTMLInputElement>()
   let passwordInput = $state<HTMLInputElement>()
 
-  const handleSubmit: EventHandler<SubmitEvent, HTMLFormElement> = async (event) => {
+  async function handleSubmit(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
     try {
       event.preventDefault()
       loading = true

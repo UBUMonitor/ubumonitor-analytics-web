@@ -45,7 +45,7 @@ interface ColumnMeta {
   custom?: boolean
 }
 
-export const features = tableFeatures({
+export const TABLE_FEATURES = tableFeatures({
   columnMeta: metaHelper<ColumnMeta>(),
   rowSortingFeature,
   columnFilteringFeature,

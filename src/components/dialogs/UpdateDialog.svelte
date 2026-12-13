@@ -19,7 +19,7 @@
 
   let errorMessage = $state<string | null>(null)
 
-  const handleUpdate = async () => {
+  async function handleUpdate() {
     try {
       updateInProgress = true
       await update.downloadAndInstall((event) => {
@@ -46,7 +46,7 @@
     }
   }
 
-  const handleCancel = () => {
+  function handleCancel() {
     dialogStore.closeDialog()
     update.close()
   }

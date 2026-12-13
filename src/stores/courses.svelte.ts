@@ -33,7 +33,10 @@ class CoursesStore {
         }
 
         const requestId = this.#requestGuard.next()
-        const isCurrent = () => this.#requestGuard.isCurrent(requestId)
+        const requestGuard = this.#requestGuard
+        function isCurrent() {
+          return requestGuard.isCurrent(requestId)
+        }
 
         syncCurrentUserEnrollments()
           .then(({ courses }) => {

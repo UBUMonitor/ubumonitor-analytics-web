@@ -1,6 +1,6 @@
 <script lang="ts">
   import DebouncedInput from "@/components/shared/DebouncedInput.svelte"
-  import { features, renderValue, type DynamicRow, type TableOption } from "@/lib/table"
+  import { renderValue, TABLE_FEATURES, type DynamicRow, type TableOption } from "@/lib/table"
   import { m } from "@/paraglide/messages"
   import { createTable, FlexRender, renderComponent, type ColumnDef } from "@tanstack/svelte-table"
   import { createVirtualizer } from "@tanstack/svelte-virtual"
@@ -11,13 +11,13 @@
   }
 
   let { option }: Props = $props()
-  let scrollElement: HTMLDivElement | undefined = $state(undefined)
+  let scrollElement = $state<HTMLDivElement>()
 
   const data = $derived(option.data)
-  const columns = $derived.by<Array<ColumnDef<typeof features, DynamicRow>>>(() => {
+  const columns = $derived.by<Array<ColumnDef<typeof TABLE_FEATURES, DynamicRow>>>(() => {
     if (option.columns.length === 0) return []
 
-    return option.columns.map((column): ColumnDef<typeof features, DynamicRow> => {
+    return option.columns.map((column): ColumnDef<typeof TABLE_FEATURES, DynamicRow> => {
       const dataType = column.type
       const Custom = column.component
 
@@ -35,7 +35,7 @@
   })
 
   const table = createTable({
-    features,
+    features: TABLE_FEATURES,
     get data() {
       return data
     },

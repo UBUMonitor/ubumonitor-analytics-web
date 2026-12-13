@@ -15,7 +15,9 @@ export const SCROLL_LEGEND = {
   left: "center" as const,
 } as const
 
-export const round2 = (value: number): number => Math.round(value * 100) / 100
+export function round2(value: number): number {
+  return Math.round(value * 100) / 100
+}
 
 type BasicTooltipParams = {
   userName: string

@@ -72,8 +72,10 @@ export function withCheckedAndTranslate<T extends { code: string }>(
     .sort((x, y) => sortCompare(x.name, y.name))
 }
 
-export const filterByName = <T extends NamedSelectableItem>(items: T[], search: string) =>
-  items.filter(({ name }) => includeIntl(name, search))
+export function filterByName<T extends NamedSelectableItem>(items: T[], search: string) {
+  return items.filter(({ name }) => includeIntl(name, search))
+}
 
-export const filterChecked = <T extends NamedSelectableItem>(items: T[]) =>
-  items.filter(({ checked }) => checked)
+export function filterChecked<T extends NamedSelectableItem>(items: T[]) {
+  return items.filter(({ checked }) => checked)
+}

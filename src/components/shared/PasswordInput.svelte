@@ -21,6 +21,10 @@
   }: Props = $props()
 
   let showPassword = $state(false)
+
+  function handleTogglePassword() {
+    showPassword = !showPassword
+  }
 </script>
 
 <label class="input w-full">
@@ -37,7 +41,7 @@
     tabindex="-1"
     class="btn btn-circle btn-ghost btn-xs"
     aria-label={showPassword ? hideLabel : showLabel}
-    onclick={() => (showPassword = !showPassword)}
+    onclick={handleTogglePassword}
   >
     {#if showPassword}
       <EyeOffIcon />

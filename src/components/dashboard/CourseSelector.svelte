@@ -9,7 +9,7 @@
 
   let isSyncing = $derived(usersStore.isLoading || recordsStore.isLoading || gradesStore.isLoading)
 
-  const handleSync = async () => {
+  async function handleSync() {
     isSyncing = true
     try {
       await Promise.all([usersStore.sync(), recordsStore.sync(), gradesStore.sync()])

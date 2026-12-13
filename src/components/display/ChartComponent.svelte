@@ -2,7 +2,6 @@
   import echarts, { type ECOption } from "@/lib/echarts"
   import { getErrorMessage } from "@/utils/errors"
   import { toast } from "svelte-sonner"
-  import type { Attachment } from "svelte/attachments"
 
   interface Props {
     option: ECOption
@@ -18,14 +17,14 @@
     outerBoundsMode: "same",
   } as const
 
-  const chart: Attachment<HTMLDivElement> = (container) => {
+  function chart(container: HTMLDivElement) {
     const instance = echarts.init(container, "app")
     let requestId = 0
 
     const observer = new ResizeObserver(() => instance.resize())
     observer.observe(container)
 
-    const updateTimeline = async (index: number) => {
+    async function updateTimeline(index: number) {
       if (!onTimelineChanged) return
 
       const currentRequestId = ++requestId
@@ -39,7 +38,7 @@
       }
     }
 
-    const handleTimelineChanged = (event: unknown) => {
+    function handleTimelineChanged(event: unknown) {
       if (
         typeof event !== "object" ||
         event === null ||

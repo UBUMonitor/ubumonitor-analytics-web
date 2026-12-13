@@ -1,10 +1,8 @@
 import type { CourseGradeItemsResponseDto, GradeItemDto } from "@/backend/model"
 import { getCourseGrades, syncCourseGrades } from "@/backend/services/course-grades"
-import { coursesStore } from "@/stores/courses.svelte"
-import type { Course } from "@/stores/courses.svelte"
+import { coursesStore, type Course } from "@/stores/courses.svelte"
 import { RequestGuard, watchCurrentCourse } from "@/stores/store-helpers.svelte"
-import { filterByName } from "@/utils/selectable"
-import type { NamedSelectableItem } from "@/utils/selectable"
+import { filterByName, type NamedSelectableItem } from "@/utils/selectable"
 
 export type GradeItem = GradeItemDto & NamedSelectableItem
 
@@ -18,21 +16,28 @@ class GradesStore {
   #requestGuard = new RequestGuard()
 
   constructor() {
-    watchCurrentCourse((course) => {
-      this.clear()
+    watchCurrentCourse(
+      () => coursesStore.currentCourseId,
+      () => coursesStore.currentCourse,
+      (course) => {
+        this.clear()
 
-      if (course == null) return
+        if (course == null) return
 
-      void this.#load(
-        course,
-        course.lastSync ? getCourseGrades(course.id) : syncCourseGrades(course.id),
-      )
-    })
+        void this.#load(
+          course,
+          course.lastSync ? getCourseGrades(course.id) : syncCourseGrades(course.id),
+        )
+      },
+    )
   }
 
   async #load(course: Course, request: Promise<CourseGradeItemsResponseDto>) {
     const requestId = this.#requestGuard.next()
-    const isCurrent = () => this.#requestGuard.isCurrent(requestId)
+    const requestGuard = this.#requestGuard
+    function isCurrent() {
+      return requestGuard.isCurrent(requestId)
+    }
     this.isLoading = true
 
     try {

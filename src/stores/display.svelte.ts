@@ -1,6 +1,7 @@
 import { EMPTY_CHART_CONFIG } from "@/charts/common"
 import type { ECOption } from "@/lib/echarts"
 import type { TableOption } from "@/lib/table"
+import { coursesStore } from "@/stores/courses.svelte"
 import { watchCurrentCourse } from "@/stores/store-helpers.svelte"
 import { StatsInterval } from "@/utils/datetime"
 import { DateTime } from "luxon"
@@ -19,8 +20,13 @@ export interface DisplayOption {
   name: string
 }
 
-const defaultFrom = () => DateTime.now().startOf("year")
-const defaultTo = () => DateTime.now().plus({ day: 1 }).startOf("day")
+function defaultFrom() {
+  return DateTime.now().startOf("year")
+}
+
+function defaultTo() {
+  return DateTime.now().plus({ day: 1 }).startOf("day")
+}
 
 const INTERVALS = {
   none: [],
@@ -53,11 +59,15 @@ class DisplayStore {
   showScale = $state(false)
 
   constructor() {
-    watchCurrentCourse((course) => {
-      if (course == null) return
-      this.from = course.startDate ?? defaultFrom()
-      this.to = course.endDate ?? defaultTo()
-    })
+    watchCurrentCourse(
+      () => coursesStore.currentCourseId,
+      () => coursesStore.currentCourse,
+      (course) => {
+        if (course == null) return
+        this.from = course.startDate ?? defaultFrom()
+        this.to = course.endDate ?? defaultTo()
+      },
+    )
   }
 
   setInterval(type: IntervalType) {

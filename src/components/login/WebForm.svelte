@@ -6,7 +6,6 @@
   import { m } from "@/paraglide/messages"
   import { getErrorMessage } from "@/utils/errors"
   import { onMount } from "svelte"
-  import type { EventHandler } from "svelte/elements"
 
   interface Props {
     host: string
@@ -16,11 +15,11 @@
   let { host, launchUrl }: Props = $props()
 
   let loading = $state(false)
-  let errorLogin = $state<string | null>()
+  let errorLogin = $state<string | null>(null)
 
   let dbPasswordInput = $state<HTMLInputElement>()
 
-  const handleSubmit: EventHandler<SubmitEvent, HTMLFormElement> = async (event) => {
+  async function handleSubmit(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
     try {
       event.preventDefault()
       loading = true

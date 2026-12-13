@@ -2,7 +2,12 @@
   import type { CellProps } from "@/lib/table"
   import { usersStore } from "@/stores/users.svelte"
 
-  let { value, row }: CellProps = $props()
+  interface Props {
+    value: CellProps["value"]
+    row: CellProps["row"]
+  }
+
+  let { value, row }: Props = $props()
 
   const user = $derived(usersStore.usersMap.get(row.userId as number)!)
   const name = $derived(String(value ?? ""))
