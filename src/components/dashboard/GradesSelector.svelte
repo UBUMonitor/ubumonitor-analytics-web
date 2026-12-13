@@ -1,6 +1,6 @@
 <script lang="ts">
   import { GRADE_CHARTS, isGradeChartKey } from "@/charts/grades"
-  import ModIcon from "@/components/shared/ModIcon.svelte"
+  import ItemIcon from "@/components/shared/ItemIcon.svelte"
   import SelectorPanel from "@/components/shared/SelectorPanel.svelte"
   import { m } from "@/paraglide/messages"
   import { coursesStore } from "@/stores/courses.svelte"
@@ -8,12 +8,7 @@
   import { gradesStore } from "@/stores/grades.svelte"
   import { recordsStore } from "@/stores/records.svelte"
   import { usersStore } from "@/stores/users.svelte"
-  import {
-    CircleQuestionMarkIcon,
-    FolderIcon,
-    GraduationCapIcon,
-    SquarePenIcon,
-  } from "@lucide/svelte"
+  import "@lucide/svelte"
 
   const displays = Object.entries(GRADE_CHARTS).map(([value, { name }]) => ({
     value,
@@ -50,21 +45,15 @@
   {#snippet row({ itemType, moduleId, name })}
     {#if itemType === "MOD" && moduleId != null}
       {const modName = $derived(recordsStore.modules.find(({ id }) => id === moduleId)?.modName)}
-      <ModIcon
-        modName={modName ?? ""}
-        name={modName ?? ""}
-        class="size-7"
-        missingIcon="circle-x"
-        missingClass="size-7 p-0.5"
-      />
+      <ItemIcon kind={modName ? "module" : "missing"} value={modName} alt={modName} />
     {:else if itemType === "CATEGORY"}
-      <FolderIcon class="size-7 p-0.5" />
+      <ItemIcon kind="folder" />
     {:else if itemType === "COURSE"}
-      <GraduationCapIcon class="size-7 p-0.5" />
+      <ItemIcon kind="course" />
     {:else if itemType === "MANUAL"}
-      <SquarePenIcon class="size-7 p-0.5" />
+      <ItemIcon kind="manual" />
     {:else if itemType === "BLOCKS"}
-      <CircleQuestionMarkIcon class="size-7 p-0.5" />
+      <ItemIcon kind="blocks" />
     {/if}
     <span class="min-w-0 flex-1 truncate">{name}</span>
   {/snippet}

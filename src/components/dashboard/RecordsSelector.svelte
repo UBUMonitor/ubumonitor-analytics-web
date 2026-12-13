@@ -1,7 +1,6 @@
 <script lang="ts">
   import { isRecordChartKey, RECORD_CHARTS } from "@/charts/records"
-  import ModIcon from "@/components/shared/ModIcon.svelte"
-  import RecordIcon from "@/components/shared/RecordIcon.svelte"
+  import ItemIcon from "@/components/shared/ItemIcon.svelte"
   import SelectorPanel from "@/components/shared/SelectorPanel.svelte"
   import { m } from "@/paraglide/messages"
   import { coursesStore } from "@/stores/courses.svelte"
@@ -9,7 +8,6 @@
   import { recordsStore } from "@/stores/records.svelte"
   import type { RecordType } from "@/stores/records.svelte"
   import { usersStore } from "@/stores/users.svelte"
-  import { FolderIcon } from "@lucide/svelte"
   import type { Snippet } from "svelte"
 
   const tabs: Record<RecordType, Snippet> = {
@@ -74,7 +72,7 @@
     bind:filter={recordsStore.componentsFilter}
   >
     {#snippet row(component)}
-      <RecordIcon code={component.code} name={component.name} />
+      <ItemIcon kind="record" value={component.code} alt={component.name} />
       <span class="truncate">{component.name}</span>
     {/snippet}
   </SelectorPanel>
@@ -89,7 +87,7 @@
   >
     {#snippet row(event)}
       {const component = event.component}
-      <RecordIcon code={component.code} name={component.name} />
+      <ItemIcon kind="record" value={component.code} alt={component.name} />
       <span class="truncate" title={event.name}>{event.name}</span>
     {/snippet}
   </SelectorPanel>
@@ -105,7 +103,7 @@
     dimmed={({ visible }) => !visible}
   >
     {#snippet row(section)}
-      <FolderIcon class="size-7 p-0.5" />
+      <ItemIcon kind="folder" />
       <span class="truncate">{section.name}</span>
     {/snippet}
   </SelectorPanel>
@@ -121,7 +119,7 @@
     dimmed={({ visible }) => !visible}
   >
     {#snippet row(module)}
-      <ModIcon modName={module.modName} name={module.name} />
+      <ItemIcon kind="module" value={module.modName} alt={module.name} />
       <span class="truncate">{module.name}</span>
     {/snippet}
   </SelectorPanel>

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import GradesSelector from "@/components/grades/GradesSelector.svelte"
-  import RecordsSelector from "@/components/records/RecordsSelector.svelte"
+  import GradesSelector from "@/components/dashboard/GradesSelector.svelte"
+  import RecordsSelector from "@/components/dashboard/RecordsSelector.svelte"
   import { m } from "@/paraglide/messages"
 
   type Info = "records" | "grades"

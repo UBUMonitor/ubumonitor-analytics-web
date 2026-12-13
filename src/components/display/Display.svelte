@@ -2,9 +2,24 @@
   import ChartComponent from "@/components/display/ChartComponent.svelte"
   import DateTimeFields from "@/components/display/DateTimeFields.svelte"
   import TableComponent from "@/components/display/TableComponent.svelte"
-  import { intervalLabel } from "@/components/display/interval-label"
   import { m } from "@/paraglide/messages"
   import { displayStore } from "@/stores/display.svelte"
+  import type { StatsInterval } from "@/utils/datetime"
+
+  function intervalLabel(interval: StatsInterval) {
+    switch (interval) {
+      case "HOURLY":
+        return m.hour()
+      case "DAILY":
+        return m.day()
+      case "WEEKLY":
+        return m.week()
+      case "MONTHLY":
+        return m.month()
+      case "DAY_OF_WEEK":
+        return m.day_of_week()
+    }
+  }
 </script>
 
 <main class="flex size-full flex-col">
