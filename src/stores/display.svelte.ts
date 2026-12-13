@@ -1,7 +1,7 @@
 import { EMPTY_CHART_CONFIG } from "@/charts/common"
 import type { ECOption } from "@/lib/echarts"
 import type { TableOption } from "@/lib/table"
-import { watchCurrentCourse } from "@/stores/course-watcher.svelte"
+import { watchCurrentCourse } from "@/stores/store-helpers.svelte"
 import { StatsInterval } from "@/utils/datetime"
 import { DateTime } from "luxon"
 import { untrack } from "svelte"
@@ -64,15 +64,6 @@ class DisplayStore {
     this.intervalOptions = INTERVALS[type]
 
     untrack(() => (this.interval = this.intervalOptions.at(-1) ?? "MONTHLY"))
-  }
-
-  reset() {
-    this.config = EMPTY_CHART_CONFIG
-    this.display = []
-    this.selectedDisplay = ""
-    this.showDate = false
-    this.showScale = false
-    this.intervalOptions = []
   }
 }
 

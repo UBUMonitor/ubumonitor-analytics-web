@@ -1,9 +1,8 @@
 import type { CourseGradeItemsResponseDto, GradeItemDto } from "@/backend/model"
 import { getCourseGrades, syncCourseGrades } from "@/backend/services/course-grades"
-import { watchCurrentCourse } from "@/stores/course-watcher.svelte"
 import { coursesStore } from "@/stores/courses.svelte"
 import type { Course } from "@/stores/courses.svelte"
-import { RequestGuard } from "@/stores/request-guard"
+import { RequestGuard, watchCurrentCourse } from "@/stores/store-helpers.svelte"
 import { filterByName } from "@/utils/selectable"
 import type { NamedSelectableItem } from "@/utils/selectable"
 
@@ -33,11 +32,12 @@ class GradesStore {
 
   async #load(course: Course, request: Promise<CourseGradeItemsResponseDto>) {
     const requestId = this.#requestGuard.next()
+    const isCurrent = () => this.#requestGuard.isCurrent(requestId)
     this.isLoading = true
 
     try {
       const { gradeItems } = await request
-      if (!this.#requestGuard.isCurrent(requestId)) return
+      if (!isCurrent()) return
 
       this.grades = gradeItems.map((item) => ({
         ...item,
@@ -45,9 +45,9 @@ class GradesStore {
         checked: false,
       }))
     } catch (error) {
-      if (this.#requestGuard.isCurrent(requestId)) console.error(error)
+      if (isCurrent()) console.error(error)
     } finally {
-      if (this.#requestGuard.isCurrent(requestId)) this.isLoading = false
+      if (isCurrent()) this.isLoading = false
     }
   }
 

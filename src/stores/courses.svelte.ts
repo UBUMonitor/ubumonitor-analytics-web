@@ -1,6 +1,6 @@
 import { syncCurrentUserEnrollments } from "@/backend/services/user-enrollments"
 import { loginStore } from "@/stores/login.svelte"
-import { RequestGuard } from "@/stores/request-guard"
+import { RequestGuard } from "@/stores/store-helpers.svelte"
 import { fromSeconds } from "@/utils/datetime"
 import { DateTime } from "luxon"
 import { untrack } from "svelte"
@@ -33,10 +33,11 @@ class CoursesStore {
         }
 
         const requestId = this.#requestGuard.next()
+        const isCurrent = () => this.#requestGuard.isCurrent(requestId)
 
         syncCurrentUserEnrollments()
           .then(({ courses }) => {
-            if (!this.#requestGuard.isCurrent(requestId)) return // stale response
+            if (!isCurrent()) return // stale response
 
             this.courses = courses.map(({ id, fullName, startDate, endDate, lastSync }) => ({
               id,
@@ -47,7 +48,7 @@ class CoursesStore {
             }))
           })
           .catch((error) => {
-            if (this.#requestGuard.isCurrent(requestId)) console.error(error)
+            if (isCurrent()) console.error(error)
           })
       })
     })
