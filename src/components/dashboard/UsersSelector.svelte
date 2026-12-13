@@ -1,5 +1,8 @@
 <script lang="ts">
+  import CountBadge from "@/components/dashboard/CountBadge.svelte"
+  import Card from "@/components/shared/Card.svelte"
   import MultiSelect from "@/components/shared/MultiSelect.svelte"
+  import SearchInput from "@/components/shared/SearchInput.svelte"
   import Select from "@/components/shared/Select.svelte"
   import SelectButtons from "@/components/shared/SelectButtons.svelte"
   import { m } from "@/paraglide/messages"
@@ -14,33 +17,23 @@
   } from "@lucide/svelte"
 </script>
 
-<div class="card flex min-h-0 flex-1 flex-col border-base-300 bg-base-100 p-1 card-border">
+<Card class="flex min-h-0 flex-1 flex-col p-1">
   <div
     class="grid grid-flow-col grid-cols-[1fr_fit-content(100%)] grid-rows-3 gap-1 border-b border-base-200 p-1"
   >
     <div class="flex gap-1 self-center">
-      <div class="badge badge-soft px-1 badge-sm font-bold">
+      <CountBadge count={usersStore.filteredUsers.length}>
         <FunnelIcon class="size-full p-0.5" />
-        {usersStore.filteredUsers.length}
-      </div>
-      <div class="badge badge-soft px-1 badge-sm font-bold">
+      </CountBadge>
+      <CountBadge count={usersStore.users.length}>
         <UsersIcon class="size-full p-0.5" />
-        {usersStore.users.length}
-      </div>
-      <div class="badge badge-soft px-1 badge-sm font-bold badge-success">
+      </CountBadge>
+      <CountBadge count={usersStore.selectedUsers.length} success>
         <UserCheckIcon class="size-full p-0.5" />
-        {usersStore.selectedUsers.length}
-      </div>
+      </CountBadge>
     </div>
 
-    <input
-      class="input w-40 input-sm"
-      name="filter"
-      type="search"
-      autocomplete="off"
-      placeholder={m.filter()}
-      bind:value={usersStore.userFilter}
-    />
+    <SearchInput class="w-40" bind:value={usersStore.userFilter} />
 
     <SelectButtons items={usersStore.filteredUsers} />
 
@@ -90,7 +83,7 @@
       {/snippet}
     </Select>
   {/if}
-</div>
+</Card>
 
 {#snippet skeleton()}
   <div class="flex animate-pulse flex-col overflow-hidden">

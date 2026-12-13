@@ -2,6 +2,7 @@
   import DatabasePasswordInput from "@/components/login/DatabasePasswordInput.svelte"
   import { webLogin } from "@/components/login/auth"
   import ErrorAlert from "@/components/shared/ErrorAlert.svelte"
+  import SubmitButton from "@/components/shared/SubmitButton.svelte"
   import { m } from "@/paraglide/messages"
   import { getErrorMessage } from "@/utils/errors"
   import { onMount } from "svelte"
@@ -43,13 +44,7 @@
 <form class="fieldset" onsubmit={handleSubmit}>
   <DatabasePasswordInput bind:inputElement={dbPasswordInput} />
 
-  <button class="btn mt-2 btn-primary" disabled={loading}>
-    {#if loading}
-      <span class="loading loading-spinner"></span>
-    {:else}
-      {m.login_sso()}
-    {/if}
-  </button>
+  <SubmitButton class="mt-2 btn-primary" {loading}>{m.login_sso()}</SubmitButton>
 
   {#if errorLogin}
     <ErrorAlert message={errorLogin} />

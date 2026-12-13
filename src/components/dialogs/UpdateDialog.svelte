@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ErrorAlert from "@/components/shared/ErrorAlert.svelte"
   import { m } from "@/paraglide/messages"
   import { dialogStore } from "@/stores/dialog.svelte"
   import { error, info } from "@tauri-apps/plugin-log"
@@ -64,12 +65,10 @@
     <p class="py-4">{m.update_prompt({ version: update.version })}</p>
 
     {#if errorMessage}
-      <div role="alert" class="mb-4 alert alert-error">
-        <span>{m.update_failed({ error: errorMessage })}</span>
-      </div>
+      <ErrorAlert class="mb-4" message={m.update_failed({ error: errorMessage })} />
     {/if}
 
-    <div class="modal-actions flex justify-end gap-2">
+    <div class="modal-action">
       <button class="btn btn-neutral" onclick={handleUpdate}>
         {errorMessage ? m.retry_update() : m.update_action()}
       </button>

@@ -3,6 +3,7 @@
   import { appLogin } from "@/components/login/auth"
   import ErrorAlert from "@/components/shared/ErrorAlert.svelte"
   import PasswordInput from "@/components/shared/PasswordInput.svelte"
+  import SubmitButton from "@/components/shared/SubmitButton.svelte"
   import { m } from "@/paraglide/messages"
   import { getErrorMessage } from "@/utils/errors"
   import { KeyRoundIcon, UserIcon } from "@lucide/svelte"
@@ -76,13 +77,7 @@
 
   <DatabasePasswordInput />
 
-  <button class="btn mt-2 btn-primary" disabled={loading}>
-    {#if loading}
-      <span class="loading loading-spinner"></span>
-    {:else}
-      {m.login()}
-    {/if}
-  </button>
+  <SubmitButton class="mt-2 btn-primary" {loading}>{m.login()}</SubmitButton>
 
   {#if errorLogin}
     <ErrorAlert message={errorLogin} />

@@ -3,12 +3,13 @@
 
   interface Props {
     message: string
+    class?: string
   }
 
-  let { message }: Props = $props()
+  let { message, class: className = "" }: Props = $props()
 </script>
 
-<div role="alert" class="alert alert-error">
+<div role="alert" class={["alert alert-error", className]}>
   <CircleXIcon />
   <span>{message}</span>
 </div>

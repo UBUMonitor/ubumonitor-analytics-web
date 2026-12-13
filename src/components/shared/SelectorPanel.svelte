@@ -1,4 +1,5 @@
 <script lang="ts" generics="T extends SelectableItem">
+  import SearchInput from "@/components/shared/SearchInput.svelte"
   import Select from "@/components/shared/Select.svelte"
   import SelectButtons from "@/components/shared/SelectButtons.svelte"
   import { m } from "@/paraglide/messages"
@@ -31,14 +32,7 @@
 
 <div class="flex min-h-0 flex-1 flex-col">
   <div class="flex gap-4 px-1 py-2">
-    <input
-      class="input min-w-0 flex-1 input-sm"
-      name="filter"
-      type="search"
-      autocomplete="off"
-      placeholder={m.filter()}
-      bind:value={filter}
-    />
+    <SearchInput class="min-w-0 flex-1" bind:value={filter} />
     {#if hidden !== undefined}
       <label class="label text-sm">
         <input type="checkbox" class="checkbox checkbox-sm" bind:checked={hidden} />

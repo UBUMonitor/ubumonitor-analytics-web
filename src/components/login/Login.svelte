@@ -5,6 +5,7 @@
   import { validateHost } from "@/components/login/auth"
   import type { TypeOfLogin } from "@/components/login/auth"
   import ErrorAlert from "@/components/shared/ErrorAlert.svelte"
+  import SubmitButton from "@/components/shared/SubmitButton.svelte"
   import { m } from "@/paraglide/messages"
   import { getErrorMessage } from "@/utils/errors"
   import { ArrowRightIcon, LinkIcon, SquarePenIcon } from "@lucide/svelte"
@@ -78,19 +79,17 @@
       />
     </label>
 
-    <button
-      class="btn join-item btn-neutral"
-      aria-label={hostDisabled ? m.edit_host() : m.check_host()}
-      disabled={checkingHost}
+    <SubmitButton
+      class="join-item btn-neutral"
+      ariaLabel={hostDisabled ? m.edit_host() : m.check_host()}
+      loading={checkingHost}
     >
-      {#if checkingHost}
-        <span class="loading loading-spinner"></span>
-      {:else if hostDisabled}
+      {#if hostDisabled}
         <SquarePenIcon />
       {:else}
         <ArrowRightIcon />
       {/if}
-    </button>
+    </SubmitButton>
   </form>
 
   {#if errorHost}

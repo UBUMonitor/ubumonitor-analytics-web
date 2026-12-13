@@ -2,6 +2,7 @@
   import { isRecordChartKey, RECORD_CHARTS } from "@/charts/records"
   import ItemIcon from "@/components/shared/ItemIcon.svelte"
   import SelectorPanel from "@/components/shared/SelectorPanel.svelte"
+  import TabRadios from "@/components/shared/TabRadios.svelte"
   import { m } from "@/paraglide/messages"
   import { coursesStore } from "@/stores/courses.svelte"
   import { displayStore } from "@/stores/display.svelte"
@@ -20,6 +21,11 @@
   const displays = Object.entries(RECORD_CHARTS).map(([value, { name }]) => ({
     value,
     name,
+  }))
+
+  const tabOptions = (Object.keys(tabs) as RecordType[]).map((value) => ({
+    value,
+    name: m[value](),
   }))
 
   displayStore.display = displays
@@ -48,18 +54,12 @@
 </script>
 
 <div class="flex min-h-0 flex-1 flex-col">
-  <div class="tabs-border tabs tabs-sm">
-    {#each Object.keys(tabs) as RecordType[] as key (key)}
-      <input
-        type="radio"
-        name="records_tabs"
-        class="tab"
-        aria-label={m[key]()}
-        bind:group={recordsStore.selected}
-        value={key}
-      />
-    {/each}
-  </div>
+  <TabRadios
+    name="records_tabs"
+    variant="border"
+    options={tabOptions}
+    bind:value={recordsStore.selected}
+  />
 
   {@render tabs[recordsStore.selected]()}
 </div>
