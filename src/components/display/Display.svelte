@@ -40,13 +40,13 @@
     <Card class="mt-2 flex-row justify-between p-2 px-24">
       <div class="flex flex-col gap-2">
         {#if displayStore.showScale}
-          <label class="input input-sm w-xs">
+          <label class="input w-xs input-sm">
             <span class="label">{m.suggested_max_scale()}</span>
             <input type="number" bind:value={displayStore.scale} step="10" min="10" />
           </label>
         {/if}
         {#if displayStore.intervalOptions.length > 0}
-          <label class="select select-sm w-xs">
+          <label class="select w-xs select-sm">
             <span class="label">{m.group_by()}</span>
             <select name="interval" bind:value={displayStore.interval}>
               {#each displayStore.intervalOptions as interval (interval)}

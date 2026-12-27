@@ -4,7 +4,9 @@ import { getLocale } from "@/paraglide/runtime"
 import { Settings } from "luxon"
 import { mount } from "svelte"
 
-Settings.defaultLocale = getLocale()
+const locale = getLocale()
+document.documentElement.lang = locale
+Settings.defaultLocale = locale
 
 const app = mount(App, {
   target: document.getElementById("app")!,
