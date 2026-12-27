@@ -1,4 +1,3 @@
-import type { DatasetComponentOption } from "echarts"
 import type {
   BarSeriesOption,
   BoxplotSeriesOption,
@@ -16,10 +15,12 @@ import {
   ScatterChart,
 } from "echarts/charts"
 import type {
+  DatasetComponentOption,
   GridComponentOption,
   LegendComponentOption,
   RadarComponentOption,
   TimelineComponentOption,
+  TitleComponentOption,
   TooltipComponentOption,
   VisualMapComponentOption,
 } from "echarts/components"
@@ -29,6 +30,7 @@ import {
   LegendComponent,
   RadarComponent,
   TimelineComponent,
+  TitleComponent,
   TooltipComponent,
   VisualMapComponent,
 } from "echarts/components"
@@ -49,6 +51,7 @@ echarts.use([
   DatasetComponent,
   TooltipComponent,
   VisualMapComponent,
+  TitleComponent,
   CanvasRenderer,
 ])
 
@@ -66,6 +69,7 @@ export type ECOption = echarts.ComposeOption<
   | DatasetComponentOption
   | TooltipComponentOption
   | VisualMapComponentOption
+  | TitleComponentOption
 >
 
 export default echarts
