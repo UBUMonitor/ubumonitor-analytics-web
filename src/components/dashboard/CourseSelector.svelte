@@ -36,8 +36,10 @@
     {/each}
   </select>
   <button
-    class="group btn btn-square p-1 btn-primary btn-sm"
-    class:invisible={!coursesStore.currentCourse}
+    class={[
+      "group btn btn-square p-1 btn-primary btn-sm",
+      { invisible: !coursesStore.currentCourse },
+    ]}
     onclick={handleSync}
     disabled={isSyncing}
     aria-label={m.sync_course_data()}

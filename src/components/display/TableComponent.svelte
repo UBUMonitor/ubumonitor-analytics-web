@@ -123,9 +123,8 @@
           </tr>
         {/if}
         {#each virtualRows as virtualRow (virtualRow.key)}
-          {@const row = rows[virtualRow.index]}
-          <tr data-index={virtualRow.index} use:measureElement>
-            {#each row.getAllCells() as cell (cell.id)}
+          <tr data-index={virtualRow.index} {@attach measureElement}>
+            {#each rows[virtualRow.index].getAllCells() as cell (cell.id)}
               <td
                 class="truncate"
                 style:width={cell.column.columnDef.meta?.width ?? "auto"}

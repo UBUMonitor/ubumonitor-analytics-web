@@ -1,16 +1,8 @@
 import { m } from "@/paraglide/messages"
 
-export class BackendError extends Error {
-  constructor(code: string) {
-    super(code)
-  }
-}
+export class BackendError extends Error {}
 
-export class AppError extends Error {
-  constructor(code: string) {
-    super(code)
-  }
-}
+export class AppError extends Error {}
 
 export function getErrorMessage(error: unknown) {
   if (error instanceof BackendError) {

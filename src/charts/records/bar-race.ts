@@ -6,9 +6,6 @@ import { intervalSlots } from "@/utils/datetime"
 type BarRaceDatum = {
   id: number
   value: number
-  fullName: string
-  img: string
-  dateLabel: string
 }
 
 export async function recordsBarRaceChart(params: ChartParams): Promise<DisplayConfig> {
@@ -30,9 +27,6 @@ export async function recordsBarRaceChart(params: ChartParams): Promise<DisplayC
       ({
         id: user.id,
         value: 0,
-        fullName: user.name,
-        img: user.imageUrl,
-        dateLabel: "",
       }) satisfies BarRaceDatum,
   )
 
@@ -101,9 +95,6 @@ export async function recordsBarRaceChart(params: ChartParams): Promise<DisplayC
           ({
             id: user.id,
             value: totals.get(user.id) ?? 0,
-            fullName: user.name,
-            img: user.imageUrl,
-            dateLabel: slot.label,
           }) satisfies BarRaceDatum,
       )
 

@@ -1,4 +1,4 @@
-import { DateTime, Interval, type DateTimeFormatOptions, type DateTimeUnit } from "luxon"
+import { DateTime, Interval, type DateTimeFormatOptions } from "luxon"
 
 export const StatsInterval = {
   HOURLY: "HOURLY",
@@ -10,22 +10,32 @@ export const StatsInterval = {
 
 export type StatsInterval = (typeof StatsInterval)[keyof typeof StatsInterval]
 
-const INTERVAL_CONFIG: Record<StatsInterval, { unit: DateTimeUnit; format: string }> = {
-  HOURLY: { unit: "hour", format: "yyyy-MM-dd'T'HH:00:00" },
-  DAILY: { unit: "day", format: "yyyy-MM-dd" },
-  WEEKLY: { unit: "week", format: "kkkk-'W'WW" },
-  MONTHLY: { unit: "month", format: "yyyy-MM" },
-  DAY_OF_WEEK: { unit: "day", format: "E" },
-}
+const DAY_FORMAT: DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" }
+
+const INTERVAL_CONFIG = {
+  HOURLY: {
+    unit: "hour",
+    codeFormat: "yyyy-MM-dd'T'HH:00:00",
+    labelFormat: { ...DAY_FORMAT, hour: "numeric", minute: "numeric" },
+  },
+  DAILY: { unit: "day", codeFormat: "yyyy-MM-dd", labelFormat: DAY_FORMAT },
+  WEEKLY: { unit: "week", codeFormat: "kkkk-'W'WW", labelFormat: DAY_FORMAT },
+  MONTHLY: {
+    unit: "month",
+    codeFormat: "yyyy-MM",
+    labelFormat: { month: "short", year: "numeric" },
+  },
+  DAY_OF_WEEK: { unit: "day", codeFormat: "E", labelFormat: { weekday: "long" } },
+} as const
 
 export function intervalSlots(interval: StatsInterval, start: DateTime, end: DateTime) {
-  const { unit, format } = INTERVAL_CONFIG[interval]
+  const { unit, codeFormat, labelFormat } = INTERVAL_CONFIG[interval]
 
   const slots = Interval.fromDateTimes(start.startOf(unit), end)
     .splitBy({ [unit]: 1 })
     .map((slot) => ({
-      code: slot.start!.toFormat(format),
-      label: formatSlot(interval, slot.start!),
+      code: slot.start!.toFormat(codeFormat),
+      label: slot.start!.toLocaleString(labelFormat),
       start: slot.start!,
       end: slot.end!,
     }))
@@ -37,24 +47,6 @@ export function intervalSlots(interval: StatsInterval, start: DateTime, end: Dat
   }
 
   return slots
-}
-
-const DAY_FORMAT: DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" }
-
-const FORMAT_OPTIONS: Record<StatsInterval, DateTimeFormatOptions> = {
-  HOURLY: { ...DAY_FORMAT, hour: "numeric", minute: "numeric" },
-  DAILY: DAY_FORMAT,
-  WEEKLY: DAY_FORMAT, // Monday of the ISO week
-  MONTHLY: { month: "short", year: "numeric" },
-  DAY_OF_WEEK: { weekday: "long" },
-}
-
-function formatSlot(interval: StatsInterval, date: DateTime): string {
-  if (interval === StatsInterval.DAY_OF_WEEK) {
-    return date.toLocaleString(FORMAT_OPTIONS.DAY_OF_WEEK)
-  }
-
-  return date.toLocaleString(FORMAT_OPTIONS[interval])
 }
 
 const DATE_TIME_INPUT_FORMAT = "yyyy-MM-dd'T'HH:mm:ss"

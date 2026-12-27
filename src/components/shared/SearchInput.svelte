@@ -1,12 +1,13 @@
 <script lang="ts">
   import { m } from "@/paraglide/messages"
+  import type { ClassValue } from "svelte/elements"
 
   interface Props {
+    class: ClassValue
     value: string
-    class?: string
   }
 
-  let { value = $bindable(), class: className = "" }: Props = $props()
+  let { class: className, value = $bindable() }: Props = $props()
 </script>
 
 <input

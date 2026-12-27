@@ -7,7 +7,6 @@
   import SelectButtons from "@/components/shared/SelectButtons.svelte"
   import { m } from "@/paraglide/messages"
   import { usersStore } from "@/stores/users.svelte"
-  import type { NamedSelectableItem } from "@/utils/selectable"
   import {
     ClockIcon,
     FunnelIcon,
@@ -39,25 +38,17 @@
 
     <div class="flex gap-1">
       <GraduationCapIcon class="h-full" />
-      <MultiSelect items={usersStore.roles} ariaLabel={m.roles()} children={multiSelectChildren} />
+      <MultiSelect items={usersStore.roles} ariaLabel={m.roles()} />
     </div>
 
     <div class="flex gap-1">
       <UsersIcon class="h-full" />
-      <MultiSelect
-        items={usersStore.groups}
-        ariaLabel={m.groups()}
-        children={multiSelectChildren}
-      />
+      <MultiSelect items={usersStore.groups} ariaLabel={m.groups()} />
     </div>
 
     <div class="flex gap-1">
       <ClockIcon class="h-full" />
-      <MultiSelect
-        items={usersStore.connections}
-        ariaLabel={m.last_access()}
-        children={multiSelectChildren}
-      />
+      <MultiSelect items={usersStore.connections} ariaLabel={m.last_access()} />
     </div>
   </div>
 
@@ -98,8 +89,4 @@
       </div>
     {/each}
   </div>
-{/snippet}
-
-{#snippet multiSelectChildren({ name }: NamedSelectableItem)}
-  <span>{name}</span>
 {/snippet}

@@ -23,8 +23,9 @@
   let passwordInput = $state<HTMLInputElement>()
 
   async function handleSubmit(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
+    event.preventDefault()
+
     try {
-      event.preventDefault()
       loading = true
       errorLogin = null
 

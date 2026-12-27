@@ -1,15 +1,13 @@
-<script lang="ts" generics="T extends SelectableItem">
-  import type { SelectableItem } from "@/utils/selectable"
-  import type { Snippet } from "svelte"
+<script lang="ts" generics="T extends NamedSelectableItem">
+  import type { NamedSelectableItem } from "@/utils/selectable"
 
   interface Props {
     items: T[]
     ariaLabel: string
-    children: Snippet<[T]>
   }
 
   const uid = $props.id()
-  let { items, ariaLabel, children }: Props = $props()
+  let { items, ariaLabel }: Props = $props()
 </script>
 
 <button
@@ -32,7 +30,7 @@
     {#each items as item (item.id)}
       <li>
         <label class="label justify-between gap-2">
-          {@render children(item)}
+          <span>{item.name}</span>
           <input
             type="checkbox"
             class="checkbox checkbox-sm checkbox-primary"

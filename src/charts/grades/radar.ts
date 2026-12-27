@@ -46,8 +46,6 @@ export async function gradesRadarChart({
   const userSeries = userItems.map((user) => ({
     name: user.name,
     value: getUserValues(gradesByUser, user.id, gradeItems),
-    fullName: user.name,
-    img: user.imageUrl,
   }))
 
   const mean =

@@ -20,7 +20,7 @@
 
   let hostInput = $state<HTMLInputElement>()
 
-  async function checkHost(host: string) {
+  async function checkHost() {
     try {
       checkingHost = true
       errorHost = null
@@ -50,11 +50,11 @@
       return
     }
 
-    await checkHost(host)
+    await checkHost()
   }
 
   onMount(() => {
-    if (host) checkHost(host)
+    if (host) checkHost()
     hostInput?.focus()
   })
 </script>

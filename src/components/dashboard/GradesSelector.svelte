@@ -8,7 +8,6 @@
   import { gradesStore } from "@/stores/grades.svelte"
   import { recordsStore } from "@/stores/records.svelte"
   import { usersStore } from "@/stores/users.svelte"
-  import "@lucide/svelte"
 
   const displays = Object.entries(GRADE_CHARTS).map(([value, { name }]) => ({
     value,
@@ -19,7 +18,7 @@
   displayStore.selectedDisplay = displays[0].value
   displayStore.showDate = false
   displayStore.showScale = false
-  displayStore.intervalOptions = []
+  displayStore.setIntervalType("none")
 
   $effect(() => {
     const key = displayStore.selectedDisplay

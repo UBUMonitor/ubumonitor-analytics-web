@@ -81,6 +81,10 @@ class DisplayStore {
       this.interval = intervals.at(-1) ?? "MONTHLY"
     }
   }
+
+  hasControls() {
+    return this.showDate || this.intervalOptions.length > 0 || this.showScale
+  }
 }
 
 export const displayStore = new DisplayStore()

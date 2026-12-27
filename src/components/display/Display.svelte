@@ -8,20 +8,13 @@
   import { displayStore } from "@/stores/display.svelte"
   import type { StatsInterval } from "@/utils/datetime"
 
-  function intervalLabel(interval: StatsInterval) {
-    switch (interval) {
-      case "HOURLY":
-        return m.hour()
-      case "DAILY":
-        return m.day()
-      case "WEEKLY":
-        return m.week()
-      case "MONTHLY":
-        return m.month()
-      case "DAY_OF_WEEK":
-        return m.day_of_week()
-    }
-  }
+  const intervalLabel = {
+    HOURLY: m.hour(),
+    DAILY: m.day(),
+    WEEKLY: m.week(),
+    MONTHLY: m.month(),
+    DAY_OF_WEEK: m.day_of_week(),
+  } as const satisfies Record<StatsInterval, string>
 </script>
 
 <main class="flex size-full flex-col">
@@ -47,17 +40,17 @@
     <Card class="mt-2 flex-row justify-between p-2 px-24">
       <div class="flex flex-col gap-2">
         {#if displayStore.showScale}
-          <label class="input input-sm">
+          <label class="input input-sm w-xs">
             <span class="label">{m.suggested_max_scale()}</span>
             <input type="number" bind:value={displayStore.scale} step="10" min="10" />
           </label>
         {/if}
         {#if displayStore.intervalOptions.length > 0}
-          <label class="select select-sm">
+          <label class="select select-sm w-xs">
             <span class="label">{m.group_by()}</span>
             <select name="interval" bind:value={displayStore.interval}>
               {#each displayStore.intervalOptions as interval (interval)}
-                <option value={interval}>{intervalLabel(interval)}</option>
+                <option value={interval}>{intervalLabel[interval]}</option>
               {/each}
             </select>
           </label>
