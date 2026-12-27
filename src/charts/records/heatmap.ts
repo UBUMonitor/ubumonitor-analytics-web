@@ -47,7 +47,7 @@ export async function recordsHeatmapChart(params: ChartParams): Promise<DisplayC
         formatter: (tooltipParams) => {
           const p = tooltipParams as CallbackDataParams
           const { fullName, img, value } = p.data as HeatMapDatum
-          console.log({ p })
+
           return basicTooltip({
             userName: fullName,
             img,

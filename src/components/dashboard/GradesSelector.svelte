@@ -43,7 +43,7 @@
 >
   {#snippet row({ itemType, moduleId, name })}
     {#if itemType === "MOD" && moduleId != null}
-      {const modName = $derived(recordsStore.modules.find(({ id }) => id === moduleId)?.modName)}
+      {const modName = $derived(recordsStore.modulesMap.get(moduleId)?.modName)}
       <ItemIcon kind={modName ? "module" : "missing"} value={modName} alt={modName} />
     {:else if itemType === "CATEGORY"}
       <ItemIcon kind="folder" />

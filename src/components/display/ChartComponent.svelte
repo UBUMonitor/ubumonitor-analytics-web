@@ -25,9 +25,10 @@
     observer.observe(container)
 
     async function updateTimeline(index: number) {
+      const currentRequestId = ++requestId
+
       if (!onTimelineChanged) return
 
-      const currentRequestId = ++requestId
       try {
         const update = await onTimelineChanged(index)
         if (currentRequestId === requestId) instance.setOption(update)

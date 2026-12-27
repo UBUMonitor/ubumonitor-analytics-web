@@ -80,7 +80,7 @@
 {#snippet events()}
   <SelectorPanel
     items={recordsStore.componentsEvents}
-    ariaLabel={m.sections()}
+    ariaLabel={m.events()}
     isLoading={recordsStore.isLoading}
     bind:filter={recordsStore.componentsEventsFilter}
   >
@@ -94,7 +94,7 @@
 {#snippet sections()}
   <SelectorPanel
     items={recordsStore.sections}
-    ariaLabel={m.modules()}
+    ariaLabel={m.sections()}
     isLoading={recordsStore.isLoading}
     bind:filter={recordsStore.sectionsFilter}
     bind:hidden={recordsStore.sectionsHidden}
@@ -110,7 +110,7 @@
 {#snippet modules()}
   <SelectorPanel
     items={recordsStore.modules}
-    ariaLabel={m.events()}
+    ariaLabel={m.modules()}
     isLoading={recordsStore.isLoading}
     bind:filter={recordsStore.modulesFilter}
     bind:hidden={recordsStore.modulesHidden}

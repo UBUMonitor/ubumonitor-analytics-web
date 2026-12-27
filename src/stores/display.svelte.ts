@@ -82,7 +82,7 @@ class DisplayStore {
     }
   }
 
-  hasControls() {
+  get hasControls() {
     return this.showDate || this.intervalOptions.length > 0 || this.showScale
   }
 }

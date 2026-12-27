@@ -1,5 +1,5 @@
 import type { DisplayConfig } from "@/stores/display.svelte"
-import { format } from "echarts"
+import { format } from "echarts/core"
 import type { TooltipMarker } from "echarts/types/src/util/format.js"
 
 const { encodeHTML } = format

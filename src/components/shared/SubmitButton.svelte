@@ -3,7 +3,7 @@
   import type { ClassValue } from "svelte/elements"
 
   interface Props {
-    class: ClassValue
+    class?: ClassValue
     loading: boolean
     ariaLabel?: string
     children: Snippet

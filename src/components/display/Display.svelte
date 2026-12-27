@@ -36,7 +36,7 @@
     {/if}
   </Card>
 
-  {#if displayStore.showDate || displayStore.intervalOptions.length > 0 || displayStore.showScale}
+  {#if displayStore.hasControls}
     <Card class="mt-2 flex-row justify-between p-2 px-24">
       <div class="flex flex-col gap-2">
         {#if displayStore.showScale}

@@ -5,7 +5,7 @@
   import type { ClassValue } from "svelte/elements"
 
   interface Props {
-    class: ClassValue
+    class?: ClassValue
   }
 
   let { class: className }: Props = $props()

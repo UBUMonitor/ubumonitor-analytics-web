@@ -20,6 +20,8 @@
   let errorMessage = $state<string | null>(null)
 
   async function handleUpdate() {
+    downloaded = 0
+
     try {
       updateInProgress = true
       await update.downloadAndInstall((event) => {
