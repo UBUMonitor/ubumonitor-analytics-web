@@ -7,8 +7,6 @@
  */
 
 export type SyncCalendarEventsParams = {
-  /**
-   * Moodle course IDs whose calendar events should be synchronized. If omitted, Moodle returns all events.
-   */
+  /** Moodle course IDs whose calendar events should be synchronized. If omitted, Moodle returns all events. */
   courseIds?: number[]
 }

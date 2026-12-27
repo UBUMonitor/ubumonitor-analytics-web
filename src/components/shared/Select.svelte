@@ -1,5 +1,5 @@
 <script lang="ts" generics="T extends SelectableItem">
-  import { buildIdTree, type IdTreeNode, type SelectableItem } from "@/utils/utils"
+  import { buildIdTree, type IdTreeNode, type SelectableItem } from "@/utils/selectable"
   import { ChevronRightIcon } from "@lucide/svelte"
   import type { Snippet } from "svelte"
   import type { ClassValue } from "svelte/elements"
@@ -58,13 +58,11 @@
 
 {#snippet branch(nodes: IdTreeNode[], indent = 0)}
   {#each nodes as node (node.id)}
-    {const item = itemMap.get(node.id)!}
-    {const hasChildren = node.children.length > 0}
     {let collapsed = $state(false)}
 
     <div class="flex items-center has-checked:bg-accent" style:padding-left="{indent}rem">
       <span class="flex w-4 shrink-0 items-center justify-center">
-        {#if hasChildren}
+        {#if node.children.length > 0}
           <button
             type="button"
             class={[
@@ -80,10 +78,10 @@
         {/if}
       </span>
 
-      {@render field(item)}
+      {@render field(itemMap.get(node.id)!)}
     </div>
 
-    {#if hasChildren && !collapsed}
+    {#if node.children.length > 0 && !collapsed}
       {@render branch(node.children, indent + 1)}
     {/if}
   {/each}

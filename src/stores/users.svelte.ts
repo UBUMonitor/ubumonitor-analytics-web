@@ -2,11 +2,12 @@ import type { CourseEnrollmentsResponseDto } from "@/backend/model"
 import { getCourseEnrollments, syncCourseEnrollments } from "@/backend/services/course-enrollments"
 import { m } from "@/paraglide/messages"
 import { coursesStore } from "@/stores/courses.svelte"
-import { withChecked } from "@/stores/utils"
-import { containsInterval } from "@/utils/datetime"
+import { RequestGuard, watchCurrentCourse } from "@/stores/store-helpers.svelte"
+import { containsInterval, fromSeconds } from "@/utils/datetime"
 import { includeIntl, sortCompare } from "@/utils/i18n"
-import type { NamedSelectableItem } from "@/utils/utils"
-import { DateTime } from "luxon"
+import { withChecked } from "@/utils/selectable"
+import type { NamedSelectableItem } from "@/utils/selectable"
+import type { DateTime } from "luxon"
 
 export interface User extends NamedSelectableItem {
   imageUrl: string
@@ -20,16 +21,16 @@ export interface Connection extends NamedSelectableItem {
   contains: (date?: DateTime) => boolean
 }
 
-class UsersStore {
-  isLoading = $state(false)
+interface FilterUsersOptions {
+  users: User[]
+  roles: NamedSelectableItem[]
+  groups: NamedSelectableItem[]
+  userFilter: string
+  connections: Connection[]
+}
 
-  users = $state<User[]>([])
-  readonly usersMap = $derived(new Map(this.users.map((user) => [user.id, user])))
-
-  userFilter = $state("")
-  roles = $state<NamedSelectableItem[]>([])
-  groups = $state<NamedSelectableItem[]>([])
-  connections = $state<Connection[]>([
+function createConnections(): Connection[] {
+  return [
     {
       id: 0,
       name: m.date_range_within_days({ days: 2 }),
@@ -54,110 +55,150 @@ class UsersStore {
       checked: false,
       contains: containsInterval({ daysTo: 13 }),
     },
-  ])
+  ]
+}
+
+function filterUsers({
+  users,
+  roles,
+  groups,
+  userFilter,
+  connections,
+}: FilterUsersOptions): User[] {
+  const rolesIds = new Set(roles.filter(({ checked }) => checked).map(({ id }) => id))
+  const groupsIds = new Set(groups.filter(({ checked }) => checked).map(({ id }) => id))
+  const connectionsIntervals = connections.filter(({ checked }) => checked)
+
+  if (
+    rolesIds.size === 0 &&
+    groupsIds.size === 0 &&
+    userFilter === "" &&
+    connectionsIntervals.length === 0
+  ) {
+    return users
+  }
+
+  return users.filter(({ roles: userRoles, groups: userGroups, name, lastCourseAccess }) => {
+    const matchesRole = rolesIds.size === 0 || userRoles.some((id) => rolesIds.has(id))
+    const matchesGroup = groupsIds.size === 0 || userGroups.some((id) => groupsIds.has(id))
+    const matchesFilter = userFilter === "" || includeIntl(name, userFilter)
+    const matchesConnection =
+      connectionsIntervals.length === 0 ||
+      connectionsIntervals.some(({ contains }) => contains(lastCourseAccess))
+
+    return matchesRole && matchesGroup && matchesFilter && matchesConnection
+  })
+}
+
+class UsersStore {
+  isLoading = $state(false)
+
+  users = $state<User[]>([])
+  readonly usersMap = $derived(new Map(this.users.map((user) => [user.id, user])))
+
+  userFilter = $state("")
+  roles = $state<NamedSelectableItem[]>([])
+  groups = $state<NamedSelectableItem[]>([])
+  connections = $state<Connection[]>(createConnections())
 
   readonly filteredUsers = $derived.by(() => {
-    const rolesIds = new Set(this.roles.filter(({ checked }) => checked).map(({ id }) => id))
-    const groupsIds = new Set(this.groups.filter(({ checked }) => checked).map(({ id }) => id))
-    const connectionsIntervals = this.connections.filter(({ checked }) => checked)
-
-    if (
-      rolesIds.size === 0 &&
-      groupsIds.size === 0 &&
-      this.userFilter === "" &&
-      connectionsIntervals.length === 0
-    ) {
-      return this.users
-    }
-
-    return this.users.filter(({ roles, groups, name, lastCourseAccess }) => {
-      const matchesRole = rolesIds.size === 0 || roles.some((r) => rolesIds.has(r))
-
-      const matchesGroup = groupsIds.size === 0 || groups.some((g) => groupsIds.has(g))
-
-      const matchesFilter = this.userFilter === "" || includeIntl(name, this.userFilter)
-
-      const matchesConnection =
-        connectionsIntervals.length === 0 ||
-        connectionsIntervals.some(({ contains }) => contains(lastCourseAccess))
-
-      return matchesRole && matchesGroup && matchesFilter && matchesConnection
+    return filterUsers({
+      users: this.users,
+      roles: this.roles,
+      groups: this.groups,
+      userFilter: this.userFilter,
+      connections: this.connections,
     })
   })
 
   readonly selectedUsers = $derived(this.filteredUsers.filter(({ checked }) => checked))
 
+  #requestGuard = new RequestGuard()
+
   constructor() {
-    $effect.root(() => {
-      $effect(() => {
-        console.log("$effect UsersStore")
+    watchCurrentCourse(
+      () => coursesStore.currentCourseId,
+      () => coursesStore.currentCourse,
+      (course) => {
         this.clear()
 
-        const currentCourse = coursesStore.currentCourse
+        if (course == null) return
 
-        if (currentCourse == null) {
-          return
-        }
-
-        if (currentCourse.lastSync) {
-          this.#updateUsers(getCourseEnrollments(currentCourse.id))
+        if (course.lastSync) {
+          void this.#load(getCourseEnrollments(course.id))
         } else {
-          this.sync()
-
-          currentCourse.lastSync = DateTime.now()
+          void this.#sync(course.id)
         }
-      })
-    })
+      },
+    )
   }
 
-  async #updateUsers(usersInfo: Promise<CourseEnrollmentsResponseDto>) {
+  /** Returns `true` if the request succeeded, even if its result was discarded as stale. */
+  async #load(request: Promise<CourseEnrollmentsResponseDto>): Promise<boolean> {
+    const requestId = this.#requestGuard.next()
+    const requestGuard = this.#requestGuard
+    function isCurrent() {
+      return requestGuard.isCurrent(requestId)
+    }
+
     this.isLoading = true
 
     try {
-      const { users, roles, groups } = await usersInfo
+      const response = await request
 
-      this.users = users
-        .sort((x, y) => sortCompare(x.fullName, y.fullName))
-        .map(({ id, imageUrl, fullName, lastAccess, lastCourseAccess, roles, groups }) => {
-          const lastAccessDate = lastAccess ? DateTime.fromSeconds(lastAccess) : undefined
-          const lastCourseAccessDate = lastCourseAccess
-            ? DateTime.fromSeconds(lastCourseAccess)
-            : undefined
+      if (isCurrent()) this.#apply(response)
 
-          return {
-            id,
-            checked: false,
-            name: fullName,
-            imageUrl,
-            lastAccess: lastAccessDate,
-            lastCourseAccess: lastCourseAccessDate,
-            roles: roles.map(({ id }) => id),
-            groups: groups.map(({ id }) => id),
-          }
-        })
+      return true
+    } catch (error) {
+      if (isCurrent()) console.error(error)
 
-      this.roles = withChecked(roles?.sort((x, y) => sortCompare(x.name, y.name)))
-      this.groups = withChecked(groups?.sort((x, y) => sortCompare(x.name, y.name)))
+      return false
     } finally {
-      this.isLoading = false
+      if (isCurrent()) this.isLoading = false
     }
+  }
+
+  async #sync(courseId: number) {
+    const ok = await this.#load(syncCourseEnrollments(courseId))
+
+    // Only after the sync really finished, never synchronously inside an effect.
+    if (ok) coursesStore.markSynced(courseId)
+  }
+
+  #apply({ users, roles, groups }: CourseEnrollmentsResponseDto) {
+    this.users = users
+      .toSorted((x, y) => sortCompare(x.fullName, y.fullName))
+      .map(({ id, imageUrl, fullName, lastAccess, lastCourseAccess, roles, groups }) => ({
+        id,
+        checked: false,
+        name: fullName,
+        imageUrl,
+        lastAccess: fromSeconds(lastAccess),
+        lastCourseAccess: fromSeconds(lastCourseAccess),
+        roles: roles.map(({ id }) => id),
+        groups: groups.map(({ id }) => id),
+      }))
+
+    this.roles = withChecked(roles?.toSorted((x, y) => sortCompare(x.name, y.name)))
+    this.groups = withChecked(groups?.toSorted((x, y) => sortCompare(x.name, y.name)))
   }
 
   async sync() {
     const courseId = coursesStore.currentCourse?.id
 
-    if (!courseId) {
-      return
-    }
+    if (courseId == null) return
 
-    await this.#updateUsers(syncCourseEnrollments(courseId))
+    await this.#sync(courseId)
   }
 
   clear() {
+    this.#requestGuard.invalidate() // invalidate in-flight requests
+    this.isLoading = false
     this.users = []
     this.userFilter = ""
     this.roles = []
     this.groups = []
+    this.connections = createConnections()
   }
 }
 

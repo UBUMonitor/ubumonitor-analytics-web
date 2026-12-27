@@ -2,10 +2,12 @@
   import AppForm from "@/components/login/AppForm.svelte"
   import LocaleSelector from "@/components/login/LocaleSelector.svelte"
   import WebForm from "@/components/login/WebForm.svelte"
-  import { getErrorMessage } from "@/error/errors"
+  import { validateHost, type TypeOfLogin } from "@/components/login/auth"
+  import ErrorAlert from "@/components/shared/ErrorAlert.svelte"
+  import SubmitButton from "@/components/shared/SubmitButton.svelte"
   import { m } from "@/paraglide/messages"
-  import { validateHost, type TypeOfLogin } from "@/services/login"
-  import { ArrowRightIcon, CircleXIcon, LinkIcon, SquarePenIcon } from "@lucide/svelte"
+  import { getErrorMessage } from "@/utils/errors"
+  import { ArrowRightIcon, LinkIcon, SquarePenIcon } from "@lucide/svelte"
   import { onMount } from "svelte"
 
   let host = $state(localStorage.getItem("host") ?? "")
@@ -16,9 +18,9 @@
   let typeOfLogin = $state<TypeOfLogin | null>(null)
   let launchUrl = $state<string | null | undefined>(null)
 
-  let hostInput: HTMLInputElement
+  let hostInput = $state<HTMLInputElement>()
 
-  const checkHost = async (host: string) => {
+  async function checkHost() {
     try {
       checkingHost = true
       errorHost = null
@@ -38,7 +40,7 @@
     }
   }
 
-  const submitHost = async (event: SubmitEvent) => {
+  async function handleSubmitHost(event: SubmitEvent) {
     event.preventDefault()
 
     if (hostDisabled) {
@@ -48,11 +50,11 @@
       return
     }
 
-    await checkHost(host)
+    await checkHost()
   }
 
   onMount(() => {
-    if (host) checkHost(host)
+    if (host) checkHost()
     hostInput?.focus()
   })
 </script>
@@ -61,7 +63,7 @@
   <LocaleSelector class="ml-auto" />
   <img class="m-auto size-52 object-contain" src="/logo.png" alt="UBUMonitor Logo" />
 
-  <form class="join mb-2 w-full" onsubmit={submitHost}>
+  <form class="join mb-2 w-full" onsubmit={handleSubmitHost}>
     <label class="input join-item w-full">
       <LinkIcon />
       <input
@@ -76,26 +78,21 @@
       />
     </label>
 
-    <button
-      class="btn join-item btn-neutral"
-      aria-label={hostDisabled ? m.edit_host() : m.check_host()}
-      disabled={checkingHost}
+    <SubmitButton
+      class="join-item btn-neutral"
+      ariaLabel={hostDisabled ? m.edit_host() : m.check_host()}
+      loading={checkingHost}
     >
-      {#if checkingHost}
-        <span class="loading loading-spinner"></span>
-      {:else if hostDisabled}
+      {#if hostDisabled}
         <SquarePenIcon />
       {:else}
         <ArrowRightIcon />
       {/if}
-    </button>
+    </SubmitButton>
   </form>
 
   {#if errorHost}
-    <div role="alert" class="alert alert-error">
-      <CircleXIcon />
-      <span>{errorHost}</span>
-    </div>
+    <ErrorAlert message={errorHost} />
   {/if}
 
   {#if typeOfLogin === "APP"}

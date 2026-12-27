@@ -13,20 +13,12 @@ export type GenerateUserEnrollmentImagesDocumentParams = {
    * @maxItems 2147483647
    */
   userIds: number[]
-  /**
-   * The path to the default image file to use.
-   */
+  /** The path to the default image file to use. */
   defaultImageUri?: string
-  /**
-   * Whether to use the default photo.
-   */
+  /** Whether to use the default photo. */
   useDefaultPhoto?: boolean
-  /**
-   * The text to include in the header of the document.
-   */
+  /** The text to include in the header of the document. */
   headerText?: string
-  /**
-   * The name of the file to be generated.
-   */
+  /** The name of the file to be generated. */
   fileName?: string
 }

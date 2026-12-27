@@ -7,12 +7,8 @@
  */
 
 export type GetUserProfileImageParams = {
-  /**
-   * Moodle site URL.
-   */
+  /** Moodle site URL. */
   host: string
-  /**
-   * Moodle username.
-   */
+  /** Moodle username. */
   username: string
 }

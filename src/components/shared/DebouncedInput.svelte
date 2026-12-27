@@ -15,12 +15,12 @@
 
   let timeout: ReturnType<typeof setTimeout> | undefined
 
-  function schedule() {
+  function handleInput() {
     clearTimeout(timeout)
     timeout = setTimeout(() => onchange(internalValue), debounce)
   }
 
-  function flush() {
+  function handleBlur() {
     if (timeout === undefined) return
     clearTimeout(timeout)
     timeout = undefined
@@ -31,4 +31,4 @@
   $effect(() => () => clearTimeout(timeout))
 </script>
 
-<input {...rest} bind:value={internalValue} oninput={schedule} onblur={flush} />
+<input {...rest} bind:value={internalValue} oninput={handleInput} onblur={handleBlur} />

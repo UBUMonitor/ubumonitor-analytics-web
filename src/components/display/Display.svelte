@@ -1,92 +1,64 @@
 <script lang="ts">
   import ChartComponent from "@/components/display/ChartComponent.svelte"
+  import DateTimeFields from "@/components/display/DateTimeFields.svelte"
   import TableComponent from "@/components/display/TableComponent.svelte"
+  import Card from "@/components/shared/Card.svelte"
+  import TabRadios from "@/components/shared/TabRadios.svelte"
   import { m } from "@/paraglide/messages"
   import { displayStore } from "@/stores/display.svelte"
-  import { fromDateTimeInput, toDateTimeInput } from "@/utils/datetime"
-  import { DateTime } from "luxon"
+  import type { StatsInterval } from "@/utils/datetime"
 
-  const minDate = toDateTimeInput(DateTime.now().minus({ years: 5 }).startOf("day"))
-  const maxDate = toDateTimeInput(DateTime.now().plus({ day: 1 }).startOf("day"))
+  const intervalLabel = {
+    HOURLY: m.hour(),
+    DAILY: m.day(),
+    WEEKLY: m.week(),
+    MONTHLY: m.month(),
+    DAY_OF_WEEK: m.day_of_week(),
+  } as const satisfies Record<StatsInterval, string>
 </script>
 
 <main class="flex size-full flex-col">
-  <div class="tabs-box tabs">
-    {#each displayStore.display as option (option.value)}
-      <input
-        type="radio"
-        name="diplay_tab"
-        class="tab"
-        aria-label={option.name}
-        value={option.value}
-        bind:group={displayStore.selectedDisplay}
-      />
-    {/each}
-  </div>
+  <TabRadios
+    name="display_tab"
+    variant="box"
+    options={displayStore.display}
+    bind:value={displayStore.selectedDisplay}
+  />
 
-  <div class="card min-h-0 flex-1 border-base-300 bg-base-100 p-1 card-border">
+  <Card class="min-h-0 flex-1 p-1">
     {#if displayStore.config.type === "chart"}
-      <ChartComponent option={displayStore.config.option} />
+      <ChartComponent
+        option={displayStore.config.option}
+        onTimelineChanged={displayStore.config.onTimelineChanged}
+      />
     {:else if displayStore.config.type === "table"}
       <TableComponent option={displayStore.config.option} />
     {/if}
-  </div>
+  </Card>
 
-  {#if displayStore.showDate || displayStore.showInterval || displayStore.showScale}
-    <div
-      class="card mt-2 flex-row justify-between border-base-300 bg-base-100 p-2 px-24 card-border"
-    >
+  {#if displayStore.hasControls}
+    <Card class="mt-2 flex-row justify-between p-2 px-24">
       <div class="flex flex-col gap-2">
         {#if displayStore.showScale}
-          <label class="input input-sm">
+          <label class="input input-sm w-xs">
             <span class="label">{m.suggested_max_scale()}</span>
             <input type="number" bind:value={displayStore.scale} step="10" min="10" />
           </label>
         {/if}
-        {#if displayStore.showInterval}
-          <label class="select select-sm">
+        {#if displayStore.intervalOptions.length > 0}
+          <label class="select select-sm w-xs">
             <span class="label">{m.group_by()}</span>
-            <select bind:value={displayStore.interval}>
-              <option value="HOURLY">{m.hour()}</option>
-              <option value="DAILY">{m.day()}</option>
-              <option value="WEEKLY">{m.week()}</option>
-              <option value="MONTHLY">{m.month()}</option>
-              <option value="DAY_OF_WEEK">{m.day_of_week()}</option>
+            <select name="interval" bind:value={displayStore.interval}>
+              {#each displayStore.intervalOptions as interval (interval)}
+                <option value={interval}>{intervalLabel[interval]}</option>
+              {/each}
             </select>
           </label>
         {/if}
       </div>
-      <div class="flex flex-col gap-2">
-        {#if displayStore.showDate}
-          <label class="input w-sm input-sm">
-            <span class="label flex-1">{m.start_datetime()}</span>
-            <input
-              type="datetime-local"
-              class="w-auto flex-1"
-              value={toDateTimeInput(displayStore.from)}
-              onchange={(e) => (displayStore.from = fromDateTimeInput(e.currentTarget.value))}
-              required
-              step="1"
-              min={minDate}
-              max={maxDate}
-            />
-          </label>
-
-          <label class="input w-sm input-sm">
-            <span class="label flex-1">{m.end_datetime()}</span>
-            <input
-              type="datetime-local"
-              class="w-auto flex-1"
-              value={toDateTimeInput(displayStore.to)}
-              onchange={(e) => (displayStore.to = fromDateTimeInput(e.currentTarget.value))}
-              required
-              step="1"
-              min={minDate}
-              max={maxDate}
-            />
-          </label>
-        {/if}
-      </div>
-    </div>
+      {#if displayStore.showDate}
+        <DateTimeFields />
+      {/if}
+    </Card>
   {/if}
 </main>

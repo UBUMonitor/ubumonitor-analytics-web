@@ -5,50 +5,53 @@ import type {
   CourseLogsResponseDto,
   LogColumnComponentsEventsInnerDto,
   LogComponentDto,
+  LogEventDto,
   OriginDto,
 } from "@/backend/model"
 import { getCourseContent, syncCourseContent } from "@/backend/services/course-content"
 import { getCourseLogFilters, syncCourseLogs } from "@/backend/services/course-logs"
 import { coursesStore } from "@/stores/courses.svelte"
-import { withChecked, withCheckedAndTranslate, withTranslate } from "@/stores/utils"
-import { includeIntl, sortCompare, translateCode } from "@/utils/i18n"
-import type { NamedSelectableItem } from "@/utils/utils"
+import { RequestGuard, watchCurrentCourse } from "@/stores/store-helpers.svelte"
+import { sortCompare, translateCode } from "@/utils/i18n"
+import {
+  filterByName,
+  filterChecked,
+  withChecked,
+  withCheckedAndTranslate,
+  withTranslate,
+} from "@/utils/selectable"
+import type { NamedSelectableItem } from "@/utils/selectable"
+
+export type RecordType = "components" | "events" | "sections" | "modules"
+export type RecordComponent = LogComponentDto & NamedSelectableItem
+export type RecordEvent = LogEventDto
+export type RecordComponentEvent = LogColumnComponentsEventsInnerDto & NamedSelectableItem
+export type RecordSection = CourseContentSectionDto & NamedSelectableItem
+export type RecordModule = CourseContentModuleDto & NamedSelectableItem & { sectionId: number }
+export type RecordOrigin = OriginDto
 
 export type ItemByType = {
-  components: Component
-  events: Event
-  sections: Section
-  modules: Module
+  components: RecordComponent
+  events: RecordComponentEvent
+  sections: RecordSection
+  modules: RecordModule
 }
 
-/** Discriminated union: `selectedInfo` determines the type of `selectedItems`. */
 export type Selection = {
   [K in RecordType]: { selectedInfo: K; selectedItems: ItemByType[K][] }
 }[RecordType]
-
-const filterChecked = <T extends NamedSelectableItem>(items: T[]) =>
-  items.filter(({ checked }) => checked)
-
-export type RecordType = "components" | "events" | "sections" | "modules"
-
-export type Component = LogComponentDto & NamedSelectableItem
-export type Event = LogColumnComponentsEventsInnerDto & NamedSelectableItem
-export type Section = CourseContentSectionDto & NamedSelectableItem
-export type Module = CourseContentModuleDto & NamedSelectableItem & { sectionId: number }
-export type Origin = OriginDto
 
 class RecordsStore {
   isLoading = $state(false)
 
   selected = $state<RecordType>("components")
-  selectedDisplay = $state("")
 
   readonly selection = $derived.by((): Selection => {
     switch (this.selected) {
       case "components":
         return { selectedInfo: "components", selectedItems: filterChecked(this.components) }
       case "events":
-        return { selectedInfo: "events", selectedItems: filterChecked(this.events) }
+        return { selectedInfo: "events", selectedItems: filterChecked(this.componentsEvents) }
       case "sections":
         return { selectedInfo: "sections", selectedItems: filterChecked(this.sections) }
       case "modules":
@@ -56,125 +59,141 @@ class RecordsStore {
     }
   })
 
-  allComponents = $state<Component[]>([])
+  allComponents = $state<RecordComponent[]>([])
   componentsFilter = $state("")
-  readonly components = $derived(this.#filter(this.allComponents, this.componentsFilter))
+  readonly components = $derived(filterByName(this.allComponents, this.componentsFilter))
   readonly componentsMap = $derived(
     new Map(this.allComponents.map((component) => [component.id, component])),
   )
 
-  allEvents = $state<Event[]>([])
-  eventsFilter = $state("")
-  readonly events = $derived(this.#filter(this.allEvents, this.eventsFilter))
-  readonly eventsMap = $derived(
-    new Map(this.allEvents.map((event) => [event.event.id, event.event])),
+  allEvents = $state.raw<RecordEvent[]>([])
+  readonly eventsMap = $derived(new Map(this.allEvents.map((event) => [event.id, event])))
+
+  allComponentsEvents = $state<RecordComponentEvent[]>([])
+  componentsEventsFilter = $state("")
+  readonly componentsEvents = $derived(
+    filterByName(this.allComponentsEvents, this.componentsEventsFilter),
   )
 
-  allSections = $state<Section[]>([])
+  allSections = $state<RecordSection[]>([])
   sectionsFilter = $state("")
   sectionsHidden = $state(false)
   readonly sections = $derived(
-    this.#filter(this.allSections, this.sectionsFilter).filter(
+    filterByName(this.allSections, this.sectionsFilter).filter(
       (section) => this.sectionsHidden || section.visible,
     ),
   )
   readonly sectionsMap = $derived(new Map(this.allSections.map((section) => [section.id, section])))
 
-  allModules = $state<Module[]>([])
+  allModules = $state<RecordModule[]>([])
   modulesFilter = $state("")
   modulesHidden = $state(false)
   readonly modules = $derived(
-    this.#filter(this.allModules, this.modulesFilter).filter(
+    filterByName(this.allModules, this.modulesFilter).filter(
       (module) => this.modulesHidden || module.visible,
     ),
   )
   readonly modulesMap = $derived(new Map(this.allModules.map((module) => [module.id, module])))
 
-  allOrigins = $state<Origin[]>([])
-  originsMap = $derived(new Map(this.allOrigins.map((origin) => [origin.id, origin])))
+  allOrigins = $state.raw<RecordOrigin[]>([])
+  readonly originsMap = $derived(new Map(this.allOrigins.map((origin) => [origin.id, origin])))
+
+  #requestGuard = new RequestGuard()
 
   constructor() {
-    $effect.root(() => {
-      $effect(() => {
-        console.log("$effect RecordsStore")
+    watchCurrentCourse(
+      () => coursesStore.currentCourseId,
+      () => coursesStore.currentCourse,
+      (course) => {
+        this.clear()
 
-        const currentCourse = coursesStore.currentCourse
+        if (course == null) return
 
-        if (currentCourse == null) {
-          this.clear()
-          return
-        }
-
-        if (currentCourse.lastSync) {
-          this.#updateContent(
-            getCourseContent(currentCourse.id),
-            getCourseLogFilters(currentCourse.id),
-          )
+        if (course.lastSync) {
+          void this.#load(getCourseContent(course.id), getCourseLogFilters(course.id))
         } else {
-          this.sync()
+          void this.sync()
         }
-      })
-    })
+      },
+    )
   }
 
-  async #updateContent(
-    content: Promise<CourseContentResponseDto>,
-    logs: Promise<CourseLogsResponseDto>,
-  ) {
+  async #load(content: Promise<CourseContentResponseDto>, logs: Promise<CourseLogsResponseDto>) {
+    const requestId = this.#requestGuard.next()
+    const requestGuard = this.#requestGuard
+    function isCurrent() {
+      return requestGuard.isCurrent(requestId)
+    }
+
     this.isLoading = true
-    this.clear()
 
-    const contentTask = content.then(({ sections }) => {
-      this.allSections = withChecked(sections)
-      this.allModules = withChecked(
-        sections.flatMap(({ modules, id }) =>
-          modules.map((module) => ({
-            ...module,
-            sectionId: id,
-          })),
-        ),
-      )
-    })
+    // Content and logs are applied independently: one failing must not block the other.
+    const results = await Promise.allSettled([
+      content.then((response) => {
+        if (isCurrent()) this.#applyContent(response)
+      }),
+      logs.then((response) => {
+        if (isCurrent()) this.#applyLogs(response)
+      }),
+    ])
 
-    const logsTask = logs.then(({ column }) => {
-      this.allComponents = withCheckedAndTranslate(column.components)
-      this.allEvents = column.componentsEvents
-        .map((item, index) => ({
-          ...item,
-          id: index,
-          name: translateCode(item.component.code) + " - " + translateCode(item.event.code),
-          checked: false,
-        }))
-        .sort((x, y) => sortCompare(x.name, y.name))
-      this.allOrigins = withTranslate(column.origins)
-    })
+    if (!isCurrent()) return
 
-    Promise.all([contentTask, logsTask]).finally(() => (this.isLoading = false))
+    for (const result of results) {
+      if (result.status === "rejected") console.error(result.reason)
+    }
+
+    this.isLoading = false
+  }
+
+  #applyContent({ sections }: CourseContentResponseDto) {
+    this.allSections = withChecked(sections)
+    this.allModules = withChecked(
+      sections.flatMap(({ modules, id }) =>
+        modules.map((module) => ({ ...module, sectionId: id })),
+      ),
+    )
+  }
+
+  #applyLogs({ column }: CourseLogsResponseDto) {
+    this.allComponents = withCheckedAndTranslate(column.components)
+    this.allEvents = column.events.map((event) => ({
+      ...event,
+      name: translateCode(event.code),
+    }))
+    this.allComponentsEvents = column.componentsEvents
+      .map((item, index) => ({
+        ...item,
+        id: index,
+        name: translateCode(item.component.code) + " - " + translateCode(item.event.code),
+        checked: false,
+      }))
+      .sort((x, y) => sortCompare(x.name, y.name))
+    this.allOrigins = withTranslate(column.origins)
   }
 
   async sync() {
     const courseId = coursesStore.currentCourse?.id
 
-    if (!courseId) {
-      return
-    }
+    if (courseId == null) return
 
-    await this.#updateContent(syncCourseContent(courseId), syncCourseLogs(courseId))
+    await this.#load(syncCourseContent(courseId), syncCourseLogs(courseId))
   }
 
   clear() {
+    this.#requestGuard.invalidate() // invalidate in-flight requests
+    this.isLoading = false
+
     this.allComponents = []
     this.componentsFilter = ""
     this.allEvents = []
-    this.eventsFilter = ""
+    this.allComponentsEvents = []
+    this.componentsEventsFilter = ""
     this.allSections = []
     this.sectionsFilter = ""
     this.allModules = []
     this.modulesFilter = ""
-  }
-
-  #filter<T extends NamedSelectableItem>(items: T[], search: string) {
-    return items.filter(({ name }) => includeIntl(name, search))
+    this.allOrigins = []
   }
 
   getSectionByModule(moduleId: number) {

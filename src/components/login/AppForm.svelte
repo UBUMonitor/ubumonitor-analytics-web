@@ -1,11 +1,13 @@
 <script lang="ts">
+  import DatabasePasswordInput from "@/components/login/DatabasePasswordInput.svelte"
+  import { appLogin } from "@/components/login/auth"
+  import ErrorAlert from "@/components/shared/ErrorAlert.svelte"
   import PasswordInput from "@/components/shared/PasswordInput.svelte"
-  import { getErrorMessage } from "@/error/errors"
+  import SubmitButton from "@/components/shared/SubmitButton.svelte"
   import { m } from "@/paraglide/messages"
-  import { appLogin } from "@/services/login"
-  import { CircleXIcon, DatabaseIcon, KeyRoundIcon, UserIcon } from "@lucide/svelte"
+  import { getErrorMessage } from "@/utils/errors"
+  import { KeyRoundIcon, UserIcon } from "@lucide/svelte"
   import { onMount } from "svelte"
-  import type { EventHandler } from "svelte/elements"
 
   interface Props {
     host: string
@@ -17,12 +19,13 @@
 
   let username = $derived(localStorage.getItem(`username:${host}`) ?? "")
 
-  let usernameInput: HTMLInputElement
+  let usernameInput = $state<HTMLInputElement>()
   let passwordInput = $state<HTMLInputElement>()
 
-  const handleSubmit: EventHandler<SubmitEvent, HTMLFormElement> = async (event) => {
+  async function handleSubmit(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
+    event.preventDefault()
+
     try {
-      event.preventDefault()
       loading = true
       errorLogin = null
 
@@ -72,27 +75,11 @@
     <KeyRoundIcon />
   </PasswordInput>
 
-  <PasswordInput
-    name="dbPassword"
-    placeholder={m.database_password()}
-    showLabel={m.show_database_password()}
-    hideLabel={m.hide_database_password()}
-  >
-    <DatabaseIcon />
-  </PasswordInput>
+  <DatabasePasswordInput />
 
-  <button class="btn mt-2 btn-primary" disabled={loading}>
-    {#if loading}
-      <span class="loading loading-spinner"></span>
-    {:else}
-      {m.login()}
-    {/if}
-  </button>
+  <SubmitButton class="mt-2 btn-primary" {loading}>{m.login()}</SubmitButton>
 
   {#if errorLogin}
-    <div role="alert" class="alert alert-error">
-      <CircleXIcon />
-      <span>{errorLogin}</span>
-    </div>
+    <ErrorAlert message={errorLogin} />
   {/if}
 </form>

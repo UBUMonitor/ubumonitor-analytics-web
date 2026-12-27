@@ -1,7 +1,7 @@
 import type { Component, ComponentProps } from "svelte"
 
 class DialogStore {
-  component = $state<Component | null>(null)
+  component = $state.raw<Component | null>(null)
   props = $state.raw<ComponentProps<Component>>()
   dialogRef = $state.raw<HTMLDialogElement>()
 

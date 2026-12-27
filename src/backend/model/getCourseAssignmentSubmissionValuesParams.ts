@@ -7,9 +7,7 @@
  */
 
 export type GetCourseAssignmentSubmissionValuesParams = {
-  /**
-   * Assignment IDs to include. An empty list returns no submissions.
-   */
+  /** Assignment IDs to include. An empty list returns no submissions. */
   assignmentIds: number[]
   /**
    * Moodle user IDs to include in the results.

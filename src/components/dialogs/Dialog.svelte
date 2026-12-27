@@ -6,7 +6,6 @@
   id="main_dialog"
   class="modal"
   bind:this={dialogStore.dialogRef}
-  onclose={dialogStore.closeDialog}
   oncancel={(e) => e.preventDefault()}
 >
   <dialogStore.component {...dialogStore.props} />

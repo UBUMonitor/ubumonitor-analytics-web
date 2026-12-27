@@ -1,73 +1,71 @@
 import type { CourseGradeItemsResponseDto, GradeItemDto } from "@/backend/model"
 import { getCourseGrades, syncCourseGrades } from "@/backend/services/course-grades"
-import { coursesStore } from "@/stores/courses.svelte"
-import { includeIntl } from "@/utils/i18n"
-import type { NamedSelectableItem } from "@/utils/utils"
+import { coursesStore, type Course } from "@/stores/courses.svelte"
+import { RequestGuard, watchCurrentCourse } from "@/stores/store-helpers.svelte"
+import { filterByName, type NamedSelectableItem } from "@/utils/selectable"
 
-export type Grades = GradeItemDto & NamedSelectableItem
+export type GradeItem = GradeItemDto & NamedSelectableItem
 
 class GradesStore {
   isLoading = $state(false)
-
-  grades = $state<Grades[]>([])
+  grades = $state<GradeItem[]>([])
   gradesFilter = $state("")
 
-  readonly filteredGrades = $derived(this.#filter(this.grades, this.gradesFilter))
+  readonly filteredGrades = $derived(filterByName(this.grades, this.gradesFilter))
+
+  #requestGuard = new RequestGuard()
 
   constructor() {
-    $effect.root(() => {
-      $effect(() => {
-        console.log("$effect GradesStore")
+    watchCurrentCourse(
+      () => coursesStore.currentCourseId,
+      () => coursesStore.currentCourse,
+      (course) => {
         this.clear()
 
-        const currentCourse = coursesStore.currentCourse
+        if (course == null) return
 
-        if (currentCourse == null) {
-          return
-        }
-
-        if (currentCourse.lastSync) {
-          this.#updateContent(getCourseGrades(currentCourse.id))
-        } else {
-          this.sync()
-        }
-      })
-    })
+        void this.#load(
+          course,
+          course.lastSync ? getCourseGrades(course.id) : syncCourseGrades(course.id),
+        )
+      },
+    )
   }
 
-  async #updateContent(grades: Promise<CourseGradeItemsResponseDto>) {
+  async #load(course: Course, request: Promise<CourseGradeItemsResponseDto>) {
+    const requestId = this.#requestGuard.next()
+    const requestGuard = this.#requestGuard
+    function isCurrent() {
+      return requestGuard.isCurrent(requestId)
+    }
     this.isLoading = true
 
     try {
-      const { gradeItems } = await grades
+      const { gradeItems } = await request
+      if (!isCurrent()) return
 
       this.grades = gradeItems.map((item) => ({
         ...item,
-        name: item.name || coursesStore.currentCourse!.name,
+        name: item.name || course.name, // captured before the await
         checked: false,
       }))
+    } catch (error) {
+      if (isCurrent()) console.error(error)
     } finally {
-      this.isLoading = false
+      if (isCurrent()) this.isLoading = false
     }
   }
 
-  async sync() {
-    const courseId = coursesStore.currentCourse?.id
-
-    if (!courseId) {
-      return
-    }
-
-    await this.#updateContent(syncCourseGrades(courseId))
+  sync() {
+    const course = coursesStore.currentCourse
+    if (course) return this.#load(course, syncCourseGrades(course.id))
   }
 
   clear() {
+    this.#requestGuard.invalidate()
+    this.isLoading = false
     this.grades = []
     this.gradesFilter = ""
-  }
-
-  #filter<T extends NamedSelectableItem>(items: T[], search: string) {
-    return items.filter(({ name }) => includeIntl(name, search))
   }
 }
 

@@ -10,17 +10,12 @@
 
   let { class: className, src, alt }: Props = $props()
 
-  let failed = $state(false)
-
-  // Reset the error state when the src changes
-  $effect(() => {
-    void src
-    failed = false
-  })
+  let failedSrc = $state<string>()
+  const failed = $derived(failedSrc === src)
 </script>
 
 {#if failed}
   <CircleXIcon class={["p-0.5 text-error", className]} />
 {:else}
-  <img class={className} {src} {alt} onerror={() => (failed = true)} />
+  <img class={className} {src} {alt} onerror={() => (failedSrc = src)} />
 {/if}
