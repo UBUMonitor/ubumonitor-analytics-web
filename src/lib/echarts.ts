@@ -35,6 +35,7 @@ import {
   VisualMapComponent,
 } from "echarts/components"
 import * as echarts from "echarts/core"
+import { LabelLayout } from "echarts/features"
 import { CanvasRenderer } from "echarts/renderers"
 
 echarts.use([
@@ -52,6 +53,7 @@ echarts.use([
   TooltipComponent,
   VisualMapComponent,
   TitleComponent,
+  LabelLayout,
   CanvasRenderer,
 ])
 

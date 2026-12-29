@@ -15,8 +15,8 @@ export async function recordsBarRaceChart(params: ChartParams): Promise<DisplayC
     params.userItems.map((u) => [
       `img${u.id}`,
       {
-        width: 60,
-        height: 60,
+        width: 50,
+        height: 50,
         backgroundColor: { image: u.imageUrl },
       },
     ]),
@@ -53,7 +53,7 @@ export async function recordsBarRaceChart(params: ChartParams): Promise<DisplayC
         inverse: true,
         animationDuration: 300,
         animationDurationUpdate: 300,
-        max: 4,
+        max: 9,
       },
       series: [
         {
